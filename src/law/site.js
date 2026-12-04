@@ -120,7 +120,12 @@ class SiteBuilder {
         throw error;
       }
     }
-    const merged = previous ? mergeDocuments([previous, document]) : document;
+    const retained = previous
+      ? Object.keys(previous.editions)
+          .filter((language) => !document.editions[language])
+          .map((language) => selectEdition(previous, language))
+      : [];
+    const merged = mergeDocuments([document, ...retained]);
     const json = gzipSync(JSON.stringify(merged), { level: 9 });
     await put(jsonPath, json);
     const root = '../'.repeat(key.split('/').length + 1);

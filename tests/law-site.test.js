@@ -284,6 +284,20 @@ describe('multilingual site storage', () => {
       expect(documentView(recovered, 'en').sourceUrl).toBe(
         'https://r.test/a/en'
       );
+      await buildSite({
+        ...options,
+        outDir,
+        only: ['ru/a/ru'],
+        fetcher: fastFetcher({
+          'https://r.test/robots.txt': '',
+          'https://r.test/a/ru': page('Новая редакция'),
+        }),
+      });
+      const updated = JSON.parse(
+        gunzipSync(await readFile(join(outDir, 'laws/ru/a.json.gz')))
+      );
+      expect(documentUnits(updated, 'ru')[0].heading).toBe('Новая редакция');
+      expect(documentUnits(updated, 'en')[0].heading).toBe('English');
     } finally {
       await rm(outDir, { recursive: true, force: true });
       await rm(recoveredDir, { recursive: true, force: true });
