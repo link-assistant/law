@@ -134,3 +134,12 @@ The first CI follow-up run (`47429682593`) also caught two added changesets:
 exactly one added fragment per PR, so the archive-tooling notes are combined
 with the identity fragment. The existing Changesets validator verifies the
 final committed PR diff against `origin/main` before pushing.
+
+The next matrix run (`47434261974`) exposed the repository's existing
+install-script policy: the example's new root `hasInstallScript` lock entry
+also needs an explicit `allowScripts` decision. Deno/Linux log
+`matrix-145399671660.log`, lines 1495–1507, and both Windows runtime logs
+identify `tests/issue-228-regressions.test.js` as the failure. Add the example's
+own package name to its allowlist and update the regression's expected list.
+That existing 12-test file fails before the entry and passes after it under
+Node, Bun and Deno (`install-policy-*-after.log`).

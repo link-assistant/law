@@ -8,7 +8,8 @@
   "allowScripts": {
     "electron-winstaller": true,
     "esbuild": true,
-    "fsevents": true
+    "fsevents": true,
+    "universal-example-app": true
   },
   "scripts": {
     "postinstall": "node scripts/patch-node-gyp.mjs",

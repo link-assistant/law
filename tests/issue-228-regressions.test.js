@@ -98,6 +98,7 @@ describe('Deno lock and npm install script policies', () => {
       'electron-winstaller': true,
       esbuild: true,
       fsevents: true,
+      'universal-example-app': true,
     });
   });
 });
