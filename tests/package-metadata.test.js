@@ -128,6 +128,8 @@ describe('publishable package metadata', () => {
       'bin/',
       'src/',
       'data/registry.lino',
+      'data/vocabulary.lino',
+      'data/profiles.lino',
       'CHANGELOG.md',
       'LICENSE',
       'README.md',

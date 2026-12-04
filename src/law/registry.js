@@ -6,38 +6,13 @@
  */
 import { fromLino } from './lino.js';
 
-export const LIST_KEYS = ['languages', 'pages'];
-export const FORMATS = ['html', 'uslm', 'ecfr', 'pdf'];
-export const CONVERTIBLE = new Set(['html', 'uslm', 'ecfr']);
-export const JURISDICTIONS = ['US', 'EU', 'CN', 'IN', 'RU', 'GE'];
+import { vocabulary } from './vocabulary.js';
 
-/** ISO 639-1 → three-letter codes of the EU Publications Office language authority (ISO 639-2/T). */
-const ISO3 = {
-  bg: 'bul',
-  cs: 'ces',
-  da: 'dan',
-  de: 'deu',
-  el: 'ell',
-  en: 'eng',
-  es: 'spa',
-  et: 'est',
-  fi: 'fin',
-  fr: 'fra',
-  ga: 'gle',
-  hr: 'hrv',
-  hu: 'hun',
-  it: 'ita',
-  lt: 'lit',
-  lv: 'lav',
-  mt: 'mlt',
-  nl: 'nld',
-  pl: 'pol',
-  pt: 'por',
-  ro: 'ron',
-  sk: 'slk',
-  sl: 'slv',
-  sv: 'swe',
-};
+export const LIST_KEYS = vocabulary.listKeys;
+export const FORMATS = vocabulary.formats;
+export const CONVERTIBLE = new Set(vocabulary.convertible);
+export const JURISDICTIONS = vocabulary.jurisdictions;
+const ISO3 = vocabulary.iso3;
 
 export function parseRegistry(text) {
   const registry = fromLino(text, { listKeys: LIST_KEYS });

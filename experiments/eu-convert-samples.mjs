@@ -3,6 +3,7 @@
 // Usage: node experiments/eu-convert-samples.mjs <samples-dir> [document-id ...]
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { documentView } from '../src/law/model.js';
 import { toDocument } from '../src/law/pipeline.js';
 import { documentTargets, parseRegistry } from '../src/law/registry.js';
 
@@ -21,7 +22,9 @@ for (const id of ids.length ? ids : ['eu/gdpr', 'eu/treaties', 'eu/ai-act']) {
     if (!existsSync(file)) {
       continue;
     }
-    const doc = toDocument(target, { pages: [readFileSync(file, 'utf8')] });
+    const doc = documentView(
+      toDocument(target, { pages: [readFileSync(file, 'utf8')] })
+    );
     const leafIds = doc.units
       .filter((unit) => ['article', 'annex'].includes(unit.kind))
       .map((unit) => unit.id);
