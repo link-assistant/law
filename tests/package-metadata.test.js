@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   symlinkSync,
 } from 'node:fs';
@@ -37,13 +38,34 @@ function windowsSymlinkSkipReason() {
 const symlinkSkipReason = windowsSymlinkSkipReason();
 
 describe('publishable package metadata', () => {
-  it('uses the real link-foundation example package name', () => {
-    expect(packageJson.name).toBe('@link-foundation/example-package-name');
+  it('uses the repository-specific public package identity', () => {
+    expect(packageJson.name).toBe('@link-assistant/law');
     expect(packageJson.publishConfig).toEqual({ access: 'public' });
-    expect(lockJson.name).toBe('@link-foundation/example-package-name');
-    expect(lockJson.packages[''].name).toBe(
-      '@link-foundation/example-package-name'
+    expect(packageJson.repository.url).toBe(
+      'git+https://github.com/link-assistant/law.git'
     );
+    expect(lockJson.name).toBe(packageJson.name);
+    expect(lockJson.packages[''].name).toBe(packageJson.name);
+    expect(lockJson.packages[''].bin).toEqual(
+      Object.fromEntries(
+        Object.entries(packageJson.bin).map(([name, path]) => [
+          name,
+          path.replace(/^\.\//, ''),
+        ])
+      )
+    );
+  });
+
+  it('targets every pending changeset at the repository package', () => {
+    for (const file of readdirSync('.changeset').filter(
+      (name) => name.endsWith('.md') && name !== 'README.md'
+    )) {
+      const content = readFileSync(join('.changeset', file), 'utf8');
+      const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      expect(frontmatter?.[1].trim()).toMatch(
+        /^'@link-assistant\/law': (patch|minor|major)$/
+      );
+    }
   });
 
   it('defines globally installable CLI commands', () => {

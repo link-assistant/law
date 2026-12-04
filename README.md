@@ -1,14 +1,13 @@
-# js-ai-driven-development-pipeline-template
+# Law
 
-A comprehensive template for AI-driven JavaScript/TypeScript development with full CI/CD pipeline support.
+A static laws browser with an isomorphic law conversion pipeline and CLI.
 
-This repository publishes the real test package
-`@link-foundation/example-package-name` so the template release pipeline is
-validated end to end with npm trusted publishing.
+The npm package is `@link-assistant/law`, published publicly by the Changesets
+release pipeline in `.github/workflows/release.yml`.
 
 ## Laws Browser
 
-This repository is also a static laws browser for legal agents and people,
+This repository is a static laws browser for legal agents and people,
 published at <https://link-assistant.github.io/law/>. Every law it knows how
 to download is listed in [`data/registry.lino`](data/registry.lino) (Links
 Notation), together with the legal basis that decides how it may be shown:
@@ -60,11 +59,19 @@ The research behind the registry is in
 
 ### Using This Template
 
-1. Click "Use this template" on GitHub to create a new repository
-2. Clone your new repository
-3. Update `package.json` with your package name and description
-4. Install dependencies: `bun install`
-5. Start developing!
+The project retains development tooling from the JavaScript/TypeScript pipeline
+template. To reuse it for another repository, follow the package-name checklist
+under [Configuration](#updating-package-name).
+
+### Installing the Package
+
+After the next release, install the repository-specific package:
+
+```bash
+npm install --global @link-assistant/law
+law validate
+law list
+```
 
 ### Development
 
@@ -315,13 +322,20 @@ Add regex patterns to `.lycheeignore` to exclude URLs from checks (e.g., local d
 
 ### Updating Package Name
 
-After creating a repository from this template, update the package name in:
+The package name for this repository is `@link-assistant/law`. When reusing the
+project for another repository, update:
 
-1. `package.json`: replace `"@link-foundation/example-package-name"` with your package name
-2. `.changeset/config.json`: Package references
+1. `package.json`: package name, description and repository URL
+2. `package-lock.json`: root package names and CLI metadata
+3. `.changeset/*.md`: every pending release fragment's package name
+4. Package identity tests and documentation
 
 Release scripts derive the package name from `package.json` at runtime, so no
 script-level package-name constants need to be edited during template adoption.
+`publishConfig.access` and `.changeset/config.json` both specify public access.
+Configure npm trusted publishing for `@link-assistant/law` with GitHub repository
+`link-assistant/law` and workflow `release.yml`. For the first publish of a new
+package, the pipeline also supports its existing `NPM_TOKEN` bootstrap fallback.
 
 ### Protected-Branch Release Pull Requests
 
