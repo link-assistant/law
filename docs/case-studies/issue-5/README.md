@@ -17,7 +17,7 @@ package identity; it does not request changes to that repository here.
 | Preserve the release path and existing functionality       | Keep both CLI commands and derive release names from package metadata                                        | CLI tests, OIDC exchange URL test and release workflow tests                                                                           |
 | Explain and support the initial token publish              | Document granular token publish access, bypass 2FA, scope access and the exact workflow/repository           | Offline 404 bootstrap and rejected-token regression tests                                                                              |
 | Configure trusted publishing, delete the token and re-run  | Provide exact commands and success checks                                                                    | Live publish and token-free release require package-owner credentials and the rename on `main`; unfinished until those actions succeed |
-| Prepare PR #6                                              | Add one changeset, update PR, review diff, verify CI and wait for automated reviews                          | Local checks pass; live CI and review results are recorded in PR #6                                                                    |
+| Prepare PR #6                                              | Add patch changesets, update PR, review diff, verify CI and wait for automated reviews                       | Local checks pass; live CI and review results are recorded in PR #6                                                                    |
 | Fix both npm audit jobs                                    | Update cross-spawn in both locks; override the example's tar to v8 and backport the node-gyp input migration | Both unchanged high-severity audit commands pass; offline archive tests cover each tar consumer                                        |
 | Fix broken documentation links                             | Replace the removed Changesets common-questions page with its current FAQ                                    | Verify the upstream contents API and the full CI link check                                                                            |
 | Fix the release pipeline status                            | Re-run the runtime/OS matrix after GitHub's macOS runner-acquisition failure                                 | Preserve the runner annotation; require the full matrix and terminal gate to pass on the final commit                                  |
@@ -50,23 +50,23 @@ classic-token advice with the granular-token sequence.
 - Before the rename, the updated focused tests failed in three places: manifest
   identity, pending changeset identity and the OIDC exchange URL
   (`ci-logs/issue-5-before.log`, lines 57–86).
-- After the fix, 76 focused tests pass: package metadata and both CLI paths,
+- After the fix, 90 focused tests pass: package metadata and both CLI paths,
   preflight (including missing/rejected bootstrap credentials in report/release
-  mode), publish diagnostics, Changesets formatting/versioning and workflow
-  release wiring. Command:
+  mode), publish diagnostics, Changesets formatting/versioning, workflow
+  release wiring, security/link policies and the node-gyp patch guard. Command:
 
   ```bash
-  node --test --test-timeout=30000 tests/package-metadata.test.js tests/release-preflight.test.js tests/publish-failure-classifier.test.js tests/changeset-config.test.js tests/workflow-reliability.test.js
+  node --test --test-timeout=30000 tests/node-gyp-tar-patch.test.js tests/package-metadata.test.js tests/release-preflight.test.js tests/publish-failure-classifier.test.js tests/changeset-config.test.js tests/workflow-reliability.test.js tests/security-workflow.test.js tests/links-workflow.test.js
   ```
 
-- `npm run check` passes (repository lint, formatting and duplication at 7.95%).
+- `npm run check` passes (repository lint, formatting and duplication at 7.89%).
 - `npm pack --dry-run --ignore-scripts --json` produces
   `@link-assistant/law@0.11.31`, with both CLI commands and the registry in
   the 29-file runtime package (59,809 compressed bytes at inspection).
-- `changeset status` resolves all six pending fragments to
+- `changeset status` resolves all seven pending fragments to
   `@link-assistant/law@0.12.0`; there are no references to a missing package.
-  The existing minor fragment determines this bump. The PR adds one patch
-  fragment instead of manually changing the version.
+  The existing minor fragment determines this bump. The PR adds patch
+  fragments instead of manually changing the version.
 - The public npm metadata endpoint returned HTTP 404 for
   `@link-assistant/law` on 2026-12-04. The response is preserved locally in
   `ci-logs/npm-law-metadata.json.log`. No `NPM_TOKEN` or `NODE_AUTH_TOKEN` is present
