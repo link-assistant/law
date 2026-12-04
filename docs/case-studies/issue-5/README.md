@@ -6,17 +6,21 @@ Implementation: <https://github.com/link-assistant/law/pull/6>.
 ## Work plan and acceptance evidence
 
 The issue and all issue/PR conversation comments, inline comments and reviews
-were read on 2026-12-04. There are no required sub-issues or additional comments.
+were read on 2026-12-04, including the subsequent CI-failure report. There are no
+required sub-issues, submitted reviews or inline review comments.
 The related hive-mind-control-center issue #8 describes the same inherited
 package identity; it does not request changes to that repository here.
 
-| Requirement                                                | Implementation plan                                                                                       | Verification                                                                                                                           |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Use the repository-specific `@link-assistant/law` identity | Rename the manifest, both root lockfile names, README and pending changesets; correct repository metadata | Package metadata regression tests, package archive inspection and CI versioning dry run                                                |
-| Preserve the release path and existing functionality       | Keep both CLI commands and derive release names from package metadata                                     | CLI tests, OIDC exchange URL test and release workflow tests                                                                           |
-| Explain and support the initial token publish              | Document granular token publish access, bypass 2FA, scope access and the exact workflow/repository        | Offline 404 bootstrap and rejected-token regression tests                                                                              |
-| Configure trusted publishing, delete the token and re-run  | Provide exact commands and success checks                                                                 | Live publish and token-free release require package-owner credentials and the rename on `main`; unfinished until those actions succeed |
-| Prepare PR #6                                              | Add one changeset, update PR, review diff, verify CI and wait for automated reviews                       | Local checks pass; live CI and review results are recorded in PR #6                                                                    |
+| Requirement                                                | Implementation plan                                                                                          | Verification                                                                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Use the repository-specific `@link-assistant/law` identity | Rename the manifest, both root lockfile names, README and pending changesets; correct repository metadata    | Package metadata regression tests, package archive inspection and CI versioning dry run                                                |
+| Preserve the release path and existing functionality       | Keep both CLI commands and derive release names from package metadata                                        | CLI tests, OIDC exchange URL test and release workflow tests                                                                           |
+| Explain and support the initial token publish              | Document granular token publish access, bypass 2FA, scope access and the exact workflow/repository           | Offline 404 bootstrap and rejected-token regression tests                                                                              |
+| Configure trusted publishing, delete the token and re-run  | Provide exact commands and success checks                                                                    | Live publish and token-free release require package-owner credentials and the rename on `main`; unfinished until those actions succeed |
+| Prepare PR #6                                              | Add one changeset, update PR, review diff, verify CI and wait for automated reviews                          | Local checks pass; live CI and review results are recorded in PR #6                                                                    |
+| Fix both npm audit jobs                                    | Update cross-spawn in both locks; override the example's tar to v8 and backport the node-gyp input migration | Both unchanged high-severity audit commands pass; offline archive tests cover each tar consumer                                        |
+| Fix broken documentation links                             | Replace the removed Changesets common-questions page with its current FAQ                                    | Verify the upstream contents API and the full CI link check                                                                            |
+| Fix the release pipeline status                            | Re-run the runtime/OS matrix after GitHub's macOS runner-acquisition failure                                 | Preserve the runner annotation; require the full matrix and terminal gate to pass on the final commit                                  |
 
 ## Root cause and evidence
 
@@ -83,3 +87,44 @@ to the prepared PR branch, so merging the rename into `main` is also outside
 this run. These are unfinished operational acceptance criteria, even if PR
 checks pass. Keep the PR unmerged and follow the publishing runbook after
 the rename lands.
+
+## CI failure follow-up
+
+The failing runs all target `8361f421c82de5b1f7a462cb785f637ef5b2c060`
+and were created at 2026-12-04 20:13:27 UTC, after that commit. The latest
+`origin/main` is already an ancestor of the PR branch. Full retrieved logs are
+preserved locally under `ci-logs/`:
+
+- `security-47416375866.log`, lines 4761–4768 and 4975–5043: cross-spawn
+  7.0.6 has a critical Windows command-injection advisory in both projects;
+  the example also has high-severity tar 7.x extraction advisories. Updating
+  cross-spawn to 7.1.2 clears the root audit. All high/critical advisories in
+  the example are fixed with tar 8.1.2. Seven moderate advisories in the existing
+  electron-builder/minimatch/glob dependency chain remain below the existing CI
+  threshold; the audit policy is unchanged.
+- `links-47416375990.log`, lines 303–307: `.changeset/README.md` references
+  the removed `docs/common-questions.md`. The upstream repository now provides
+  `docs/faq.md`; no checker exclusions are needed.
+- `checks-release-pipeline-145370493141.log`, lines 258–260: the matrix's
+  `test` result fails the terminal gate. The individual macOS/Node job has
+  no execution log or steps. Its check-run annotation says: "The job was not
+  acquired by Runner of type hosted even after multiple attempts", with a
+  notice about macOS arm64 capacity. The gate correctly reports this failure;
+  its behavior and the runtime/OS coverage are preserved.
+
+Tar v8 removes the writable-stream extraction API that node-gyp uses for remote
+headers. A plain override reproduces `TypeError: extract needs input or file`
+in the new offline HTTP integration test (`example-tar8-before.log`). The
+postinstall backport follows
+[node-gyp PR #3396](https://github.com/nodejs/node-gyp/pull/3396): pass the
+pipeline's async source as `input`. The patch is idempotent and fails explicitly
+on unexpected source, so dependency updates cannot silently break native builds.
+All five example tests then pass (`example-tar8-after.log`), including header
+checksum rejection, electron-builder extraction/archive options, and both
+Capacitor platform templates. CI runs them after installing the example.
+
+The existing credential policy already matches the requested manual-action
+handling: PR preflight reports missing npm credentials without blocking checks;
+release-mode preflight fails explicitly with token/trusted-publisher setup
+instructions. The operational requirements in the preceding section remain
+unfinished until an npm maintainer performs them after merge.

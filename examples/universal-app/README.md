@@ -12,9 +12,24 @@ Capacitor mobile projects.
 
 ## Local Setup
 
+Use Node.js 24 (Node.js 22.12 or newer is required by the development tooling).
+
 ```bash
 npm install --prefix examples/universal-app
 ```
+
+The example overrides `tar` to v8 to fix extraction vulnerabilities in the v7
+versions used by Capacitor, electron-builder and node-gyp. Installation applies
+the small [upstream node-gyp migration](https://github.com/nodejs/node-gyp/pull/3396)
+to its header-download pipeline. If installing with `--ignore-scripts`, run
+`npm run postinstall --prefix examples/universal-app` before using native builds.
+Dependency updates fail installation if the expected patch location changes;
+review or remove the backport once node-gyp ships tar v8 support.
+
+Run the offline archive-tooling regressions with
+`npm test --prefix examples/universal-app`. CI runs them after installation.
+Their `.check.js` filename keeps the root Bun suite from discovering tests that
+require the example's separate development dependencies.
 
 ## Web
 
