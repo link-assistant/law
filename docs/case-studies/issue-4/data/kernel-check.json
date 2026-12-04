@@ -1,0 +1,36 @@
+{
+  "version": {
+    "api": "1",
+    "host": "0.1.0",
+    "kernel": "1.0.0",
+    "ok": true
+  },
+  "equivalent": {
+    "ok": true,
+    "reason": "bisimilar",
+    "trace": [
+      "`eu/test` and `eu/test` share class 766d6cab66147766 after 1 rounds"
+    ],
+    "verdict": "proven"
+  },
+  "bisimilar": {
+    "bisimilar": true,
+    "ok": true
+  },
+  "rendered": {
+    "ok": true,
+    "lossless": true,
+    "complete": true,
+    "renamed": 41,
+    "structural_hash": "1eb341be5e42e1b978fd31c83e64a8ebb0b8a3edc8eeae5b07271c896ff10f22"
+  },
+  "proof": {
+    "foundation": "core",
+    "ok": true,
+    "reason": "derived",
+    "trace": [
+      "'assertion:0ababc0b5a97d490c3644158a1d6564b17b95fb5773868956f5834781d5d5b62': 'relation:74cae9bc4aa96a6d190a28f58f3a5ae214fda492499ac05b83dfa02fa17cad52' eu/test/units/2/article is asserted"
+    ],
+    "verdict": "proven"
+  }
+}

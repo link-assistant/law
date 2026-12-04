@@ -4,6 +4,8 @@
  * element id, so `<page>#<unit id>` links straight to a provision.
  */
 
+import { documentView } from './model.js';
+
 const entities = {
   '&': '&amp;',
   '<': '&lt;',
@@ -21,7 +23,7 @@ export function unitLabel(item) {
 }
 
 /** One unit as a flat block; nesting is shown with a level class. */
-export function renderUnit(item, { href = '' } = {}) {
+export function renderUnit(item, { href = '', hrefOfNode, labelOfNode } = {}) {
   const id = escapeHtml(item.id);
   const depth = Math.min(item.level + 2, 6);
   const label = unitLabel(item);
@@ -33,11 +35,62 @@ export function renderUnit(item, { href = '' } = {}) {
     .filter(Boolean)
     .map((line) => `<p>${escapeHtml(line)}</p>`)
     .join('');
-  return `<section class="unit kind-${escapeHtml(item.kind)} level-${item.level}" id="${id}">${head}${text}</section>`;
+  const references = (item.references ?? []).map(({ relation, target }) => {
+    const url =
+      hrefOfNode?.(target) ?? (/^https?:\/\//u.test(target) ? target : '');
+    const label = `${relation.replaceAll('-', ' ')}: ${labelOfNode?.(target) ?? target}`;
+    return url
+      ? `<li><a href="${escapeHtml(url)}">${escapeHtml(label)}</a></li>`
+      : `<li>${escapeHtml(label)}</li>`;
+  });
+  const links = references.length
+    ? `<nav class="references" aria-label="Related provisions"><ul>${references.join('')}</ul></nav>`
+    : '';
+  const kinds =
+    item.kinds?.length > 1
+      ? `<p class="classifications">${item.kinds.map(escapeHtml).join(' · ')}</p>`
+      : '';
+  return `<section class="unit kind-${escapeHtml(item.kind)} level-${item.level}" id="${id}">${head}${kinds}${text}${links}</section>`;
 }
 
 export function renderUnits(units, options) {
   return units.map((item) => renderUnit(item, options)).join('\n');
+}
+
+/** References use exact anchors and can cross static shards, laws and viewer editions. */
+export function referenceHref(document, root = '', shards = {}) {
+  const local = new Map(
+    (document.units ?? []).map((item) => [item.node ?? item.id, item.id])
+  );
+  return (node) => {
+    if (/^https?:\/\//u.test(node)) {
+      return node;
+    }
+    const anchor =
+      local.get(node) ??
+      (local.has(node.split('#').pop()) ? node.split('#').pop() : null);
+    if (anchor) {
+      return `${shards[anchor] ? `${shards[anchor]}.html` : ''}#${encodeURIComponent(anchor)}`;
+    }
+    const at = node.indexOf('/units/');
+    const slash = node.lastIndexOf('/');
+    const law = at >= 0 ? node.slice(0, at) : node.slice(0, slash);
+    const target = at >= 0 ? node : node.slice(slash + 1);
+    if (!law || !target) {
+      return '';
+    }
+    return `${root}view.html?doc=${encodeURIComponent(`${law}/${document.language}`)}#${encodeURIComponent(target)}`;
+  };
+}
+
+export function referenceLabel(document) {
+  const labels = new Map(
+    document.units.map((item) => [
+      item.node ?? item.id,
+      unitLabel(item) || item.id,
+    ])
+  );
+  return (node) => labels.get(node) ?? node;
 }
 
 const unitSize = (item) =>
@@ -92,7 +145,8 @@ function legalNote(legal) {
 }
 
 /** Header with provenance: original link, hash, retrieval time, licence. */
-export function renderHeader(document, { root = '', json = '' } = {}) {
+export function renderHeader(input, { root = '', json = '' } = {}) {
+  const document = input.ontology && !input.units ? documentView(input) : input;
   const facts = [
     [
       'Original',
@@ -169,7 +223,8 @@ function shardNav(index, count) {
  * contents page plus `1.html`, `2.html`… and `anchors.json`.
  * @returns {{ path: string, content: string }[]}
  */
-export function renderDocumentPages(document, options = {}) {
+export function renderDocumentPages(input, options = {}) {
+  const document = input.ontology && !input.units ? documentView(input) : input;
   const { root = '', json = '', shardBytes } = options;
   const shards = shardUnits(document.units, shardBytes);
   const header = renderHeader(document, { root, json });
@@ -182,7 +237,7 @@ export function renderDocumentPages(document, options = {}) {
       script,
     });
   if (shards.length === 1) {
-    const body = `${header}<main>${renderUnits(document.units)}</main>`;
+    const body = `${header}<main>${renderUnits(document.units, { hrefOfNode: referenceHref(document, root), labelOfNode: referenceLabel(document) })}</main>`;
     return [{ path: 'index.html', content: shell(body) }];
   }
   const anchors = {};
@@ -204,7 +259,7 @@ export function renderDocumentPages(document, options = {}) {
   ];
   shards.forEach((shard, index) => {
     const nav = shardNav(index, shards.length);
-    const body = `${nav}<h1>${escapeHtml(document.title)}</h1><main>${renderUnits(shard, { href: `${index + 1}.html` })}</main>${nav}`;
+    const body = `${nav}<h1>${escapeHtml(document.title)}</h1><main>${renderUnits(shard, { href: `${index + 1}.html`, hrefOfNode: referenceHref(document, root, anchors), labelOfNode: referenceLabel(document) })}</main>${nav}`;
     pages.push({ path: `${index + 1}.html`, content: shell(body) });
   });
   return pages;

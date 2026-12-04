@@ -15,7 +15,7 @@ Notation), together with the legal basis that decides how it may be shown:
 
 - **mirror**: the publisher's terms or the law itself allow copying, so CI
   downloads the official text, converts it to the unified law model and
-  publishes it as `laws/<key>.json.gz` plus anchored static HTML, always
+  publishes it as `laws/<law>.json.gz` plus anchored static HTML, always
   linking back to the original;
 - **dynamic** (live): copying is not allowed, so nothing is stored here; the
   viewer downloads the original in your browser and converts it with the
@@ -37,6 +37,15 @@ node bin/law.js probe                        # robots.txt, CORS, HTTP status
 node bin/law.js build --only us/,eu/gdpr/    # static site in build/site
 npx http-server build/site                   # browse it locally
 ```
+
+Laws are stored as duplet graphs with language-neutral unit identities, multiple
+parents, arbitrary semantic links and edition-specific text and provenance.
+Translations share one compressed graph; static pages keep their per-language
+URLs and published anchors. Vocabulary and HTML profiles live in
+[`data/vocabulary.lino`](data/vocabulary.lino) and
+[`data/profiles.lino`](data/profiles.lino).
+See the [graph schema, migration guide and verification evidence](docs/case-studies/issue-4/README.md).
+Run `node examples/law-graph.mjs` for a small offline multilingual example.
 
 The `laws.yml` workflow validates the registry on pull requests and builds a
 subset; on `main`, daily and on demand it rebuilds the full site, reuses the
@@ -88,7 +97,7 @@ bun run format
 # Check all (lint + format + file size)
 bun run check
 
-# Build the universal React example app
+# Build the universal React example app (Node.js 22 or newer)
 npm install --prefix examples/universal-app
 npm run example:web:build
 npm run example:desktop:package

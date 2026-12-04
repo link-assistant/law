@@ -1,0 +1,110 @@
+ontology law/ontology/duplets-v2
+jurisdictions US EU CN IN RU GE
+formats html uslm ecfr pdf
+convertible html uslm ecfr
+listKeys languages pages
+iso3:
+  bg bul
+  cs ces
+  da dan
+  de deu
+  el ell
+  en eng
+  es spa
+  et est
+  fi fin
+  fr fra
+  ga gle
+  hr hrv
+  hu hun
+  it ita
+  lt lit
+  lv lav
+  mt mlt
+  nl nld
+  pl pol
+  pt por
+  ro ron
+  sk slk
+  sl slv
+  sv swe
+kinds front title subtitle part subpart chapter subchapter section subsection article amendment definition transitional-rule recital annex preamble paragraph division subdivision document schedule note
+relations:
+  parent:
+    role structural
+  kind:
+    role structural
+  refers-to:
+    role semantic
+  amends:
+    role semantic
+  legal-basis:
+    role semantic
+  applies-to:
+    role semantic
+  defines:
+    role semantic
+kindAliases:
+  chapter chapter
+  chapitre chapter
+  hoofdstuk chapter
+  kapitolu chapter
+  capitolul chapter
+  kapitel chapter
+  capo chapter
+  capítulo chapter
+  κεφαλαιο chapter
+  глава chapter
+  fejezet chapter
+  luku chapter
+  kapitola chapter
+  rozdział chapter
+  poglavlje chapter
+  poglavje chapter
+  caibidil chapter
+  nodaļa chapter
+  skyrius chapter
+  peatükk chapter
+  titolu title
+  title title
+  titre title
+  titel title
+  titolo title
+  título title
+  τιτλος title
+  antraštinė-dalis title
+  sadaļa title
+  part part
+  partie part
+  teil part
+  parte part
+  partea part
+  section section
+  sezione section
+  abschnitt section
+uslm:
+  levels title subtitle chapter subchapter part subpart division subdivision article subarticle appendix compiledAct courtRules reorganizationPlans
+  leaves section courtRule reorganizationPlan
+  provisions subsection paragraph subparagraph clause subclause item subitem subsubitem
+  textual chapeau content continuation text p
+ecfr:
+  kinds:
+    TITLE title
+    SUBTITLE subtitle
+    CHAPTER chapter
+    SUBCHAP subchapter
+    PART part
+    SUBPART subpart
+    SUBJGRP subject-group
+    SECTION section
+    APPENDIX appendix
+  prefixes:
+    chapter chapter
+    subchapter subchapter
+    part part
+    subpart subpart
+    subject-group group
+    appendix appendix
+profileParsing:
+  latinOrdinals bis ter quater quinquies sexies septies octies nonies decies
+  alphabets abcdefghijklmnopqrstuvwxyz абвгдежзийклмнопрстуфхцчшщъьюя αβγδεζηθικλμνξοπρστυφχψω

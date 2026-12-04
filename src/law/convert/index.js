@@ -8,7 +8,9 @@ import { convertBlocks } from './structure.js';
 import { convertUslm } from './uslm.js';
 import { convertEcfr } from './ecfr.js';
 
-export const FORMATS = ['html', 'uslm', 'ecfr'];
+import { vocabulary } from '../vocabulary.js';
+
+export const FORMATS = vocabulary.convertible;
 
 export function decodeText(input, charset = 'utf-8') {
   return typeof input === 'string'

@@ -3,30 +3,21 @@
  * The same `DIVn TYPE=… N=…` structure is served by the eCFR versioner API
  * and the govinfo bulk data repository.
  */
-import { attr, blocks, children, lineText, nameOf } from '../dom.js';
+import {
+  attr,
+  blocks,
+  children,
+  lineText,
+  nameOf,
+  referencesIn,
+} from '../dom.js';
+import { vocabulary } from '../vocabulary.js';
 import { unit } from '../model.js';
 import { cleanLine, slug } from '../text.js';
 
 const divType = /^DIV\d$/u;
-const kinds = {
-  TITLE: 'title',
-  SUBTITLE: 'subtitle',
-  CHAPTER: 'chapter',
-  SUBCHAP: 'subchapter',
-  PART: 'part',
-  SUBPART: 'subpart',
-  SUBJGRP: 'subject-group',
-  SECTION: 'section',
-  APPENDIX: 'appendix',
-};
-const prefixes = {
-  chapter: 'chapter',
-  subchapter: 'subchapter',
-  part: 'part',
-  subpart: 'subpart',
-  'subject-group': 'group',
-  appendix: 'appendix',
-};
+const kinds = vocabulary.ecfr.kinds;
+const prefixes = vocabulary.ecfr.prefixes;
 
 /** "PART 1—DEFINITIONS" → ["PART 1", "DEFINITIONS"]; "§ 1.1 Definitions." too. */
 function splitHead(kind, num, heading) {
@@ -96,6 +87,7 @@ export function convertEcfr(root) {
       });
       units.push(value);
       if (kind === 'section' || kind === 'appendix') {
+        value.references = referencesIn(item);
         const text = sectionLines(item).join('\n');
         if (text) {
           value.text = text;

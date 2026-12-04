@@ -1,3 +1,4 @@
+import { documentUnits, documentView } from '../src/law/model.js';
 import { describe, it, expect } from 'test-anywhere';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -196,9 +197,9 @@ describe('static site build', () => {
         true,
       ]);
       const stored = JSON.parse(
-        gunzipSync(await readFile(join(outDir, 'laws/ru/a/ru.json.gz')))
+        gunzipSync(await readFile(join(outDir, 'laws/ru/a.json.gz')))
       );
-      expect(stored.units.map((item) => item.id)).toEqual([
+      expect(documentUnits(stored).map((item) => item.id)).toEqual([
         'article-1',
         'article-2',
       ]);
@@ -225,7 +226,86 @@ describe('static site build', () => {
       await rm(outDir, { recursive: true, force: true });
     }
   });
+});
 
+describe('multilingual site storage', () => {
+  it('stores translations once and recovers a single edition from a shared mirror', async () => {
+    const outDir = await mkdtemp(join(tmpdir(), 'law-editions-'));
+    const recoveredDir = await mkdtemp(join(tmpdir(), 'law-recovered-'));
+    const multilingual = registryText
+      .replace('languages ru', 'languages ru en')
+      .replace("'https://r.test/a'", "'https://r.test/a/{lang}'");
+    const options = {
+      registryText: multilingual,
+      only: ['ru/a'],
+      retrievedAt: '2026-01-01T00:00:00Z',
+    };
+    try {
+      const built = await buildSite({
+        ...options,
+        outDir,
+        fetcher: fastFetcher({
+          'https://r.test/robots.txt': '',
+          'https://r.test/a/ru': page('Русский'),
+          'https://r.test/a/en': page('English'),
+        }),
+      });
+      expect(built.entries.map((entry) => entry.json)).toEqual([
+        'laws/ru/a.json.gz',
+        'laws/ru/a.json.gz',
+      ]);
+      const bytes = await readFile(join(outDir, 'laws/ru/a.json.gz'));
+      const graph = JSON.parse(gunzipSync(bytes));
+      expect(Object.keys(graph.editions).sort()).toEqual(['en', 'ru']);
+      expect(documentUnits(graph, 'en')[0].heading).toBe('English');
+      expect(documentUnits(graph, 'ru')[0].node).toBe(
+        documentUnits(graph, 'en')[0].node
+      );
+      expect(existsSync(join(outDir, 'laws/ru/a/en/index.html'))).toBe(true);
+      expect(existsSync(join(outDir, 'laws/ru/a/en.json.gz'))).toBe(false);
+      const rebuilt = await buildSite({
+        ...options,
+        outDir: recoveredDir,
+        previous: 'https://prev.test',
+        fetcher: fastFetcher({
+          'https://r.test/robots.txt': '',
+          'https://r.test/a/ru': page('Обновлено'),
+          'https://r.test/a/en': new Error('offline'),
+          'https://prev.test/robots.txt': '',
+          'https://prev.test/laws/ru/a.json.gz': () => new Response(bytes),
+        }),
+      });
+      expect(rebuilt.summary).toEqual({ ok: 1, reused: 1 });
+      const recovered = JSON.parse(
+        gunzipSync(await readFile(join(recoveredDir, 'laws/ru/a.json.gz')))
+      );
+      expect(documentUnits(recovered, 'ru')[0].heading).toBe('Обновлено');
+      expect(documentUnits(recovered, 'en')[0].heading).toBe('English');
+      expect(documentView(recovered, 'en').sourceUrl).toBe(
+        'https://r.test/a/en'
+      );
+      await buildSite({
+        ...options,
+        outDir,
+        only: ['ru/a/ru'],
+        fetcher: fastFetcher({
+          'https://r.test/robots.txt': '',
+          'https://r.test/a/ru': page('Новая редакция'),
+        }),
+      });
+      const updated = JSON.parse(
+        gunzipSync(await readFile(join(outDir, 'laws/ru/a.json.gz')))
+      );
+      expect(documentUnits(updated, 'ru')[0].heading).toBe('Новая редакция');
+      expect(documentUnits(updated, 'en')[0].heading).toBe('English');
+    } finally {
+      await rm(outDir, { recursive: true, force: true });
+      await rm(recoveredDir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('static site budgets and catalog', () => {
   it('keeps static HTML within the budget', async () => {
     const outDir = await mkdtemp(join(tmpdir(), 'law-site-'));
     try {
@@ -245,7 +325,7 @@ describe('static site build', () => {
         'laws/ru/a/ru/',
         null,
       ]);
-      expect(result.entries[1].json).toBe('laws/ru/b/ru.json.gz');
+      expect(result.entries[1].json).toBe('laws/ru/b.json.gz');
       expect(result.htmlBytes <= 2000).toBe(true);
     } finally {
       await rm(outDir, { recursive: true, force: true });

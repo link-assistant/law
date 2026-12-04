@@ -1,3 +1,4 @@
+import { documentView } from '../src/law/model.js';
 import { describe, it, expect } from 'test-anywhere';
 import { zipSync, strToU8 } from 'fflate';
 
@@ -351,9 +352,13 @@ describe('target builds and collection adapters', () => {
     });
     const options = { fetcher, registry, retrievedAt: '2026-01-01T00:00:00Z' };
     const good = await buildTarget(ruTarget('https://r.test/good'), options);
-    expect(good.document.units.length).toBe(2);
-    expect(good.document.legal.basisUrl).toBe('https://example.org/basis');
-    expect(good.document.retrievedAt).toBe('2026-01-01T00:00:00Z');
+    expect(documentView(good.document).units.length).toBe(2);
+    expect(documentView(good.document).legal.basisUrl).toBe(
+      'https://example.org/basis'
+    );
+    expect(documentView(good.document).retrievedAt).toBe(
+      '2026-01-01T00:00:00Z'
+    );
     const changed = await buildTarget(
       ruTarget('https://r.test/changed'),
       options
@@ -413,8 +418,8 @@ describe('target builds and collection adapters', () => {
     ]);
     expect(items[0].mode).toBe('mirror');
     const built = await buildTarget(items[1], context);
-    expect(built.document.version).toBe('119-1');
-    expect(built.document.units.map((item) => item.id)).toEqual([
+    expect(documentView(built.document).version).toBe('119-1');
+    expect(documentView(built.document).units.map((item) => item.id)).toEqual([
       'top',
       's1',
       's2',
@@ -460,7 +465,9 @@ describe('target builds and collection adapters', () => {
     expect(items.map((item) => item.key)).toEqual(['us/cfr/t2/en']);
     expect(items[0].live).toContain('/full/{date}/title-2.xml');
     const built = await buildTarget(items[0], context);
-    expect(built.document.downloadUrl).toBe('https://g.test/ECFR-title2.xml');
-    expect(built.document.title).toBe('Title 2');
+    expect(documentView(built.document).downloadUrl).toBe(
+      'https://g.test/ECFR-title2.xml'
+    );
+    expect(documentView(built.document).title).toBe('Title 2');
   });
 });
