@@ -183,7 +183,9 @@ test('electron-builder creates and extracts tar archives with tar 8', async () =
   });
 });
 
-test('the node-gyp install patch is idempotent', () => {
+test('the node-gyp install patch is idempotent', async () => {
+  const installPath = require.resolve('node-gyp/lib/install.js');
+  const before = await readFile(installPath, 'utf8');
   const result = spawnSync(
     process.execPath,
     [resolve('scripts/patch-node-gyp.mjs')],
@@ -193,5 +195,5 @@ test('the node-gyp install patch is idempotent', () => {
     }
   );
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /already applied/);
+  assert.equal(await readFile(installPath, 'utf8'), before);
 });

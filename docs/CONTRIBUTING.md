@@ -63,7 +63,7 @@ deno test -A --parallel
 ```
 
 The universal app installs its dependencies separately and runs its archive tests
-with `npm --prefix examples/universal-app run test:archive-tools`.
+with `npm test --prefix examples/universal-app`.
 
 ## Version Management with Changesets
 

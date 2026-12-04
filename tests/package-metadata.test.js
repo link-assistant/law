@@ -2,8 +2,8 @@ import { describe, it, expect } from 'test-anywhere';
 import {
   existsSync,
   mkdtempSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
   rmSync,
   symlinkSync,
 } from 'node:fs';
@@ -38,31 +38,24 @@ function windowsSymlinkSkipReason() {
 const symlinkSkipReason = windowsSymlinkSkipReason();
 
 describe('publishable package metadata', () => {
-  it('uses the repository-specific public package identity', () => {
+  it('uses the repository-specific law package identity', () => {
     expect(packageJson.name).toBe('@link-assistant/law');
     expect(packageJson.publishConfig).toEqual({ access: 'public' });
+    expect(lockJson.name).toBe('@link-assistant/law');
+    expect(lockJson.packages[''].name).toBe('@link-assistant/law');
     expect(packageJson.repository.url).toBe(
       'git+https://github.com/link-assistant/law.git'
     );
-    expect(lockJson.name).toBe(packageJson.name);
-    expect(lockJson.packages[''].name).toBe(packageJson.name);
-    expect(lockJson.packages[''].bin).toEqual(
-      Object.fromEntries(
-        Object.entries(packageJson.bin).map(([name, path]) => [
-          name,
-          path.replace(/^\.\//, ''),
-        ])
-      )
-    );
   });
 
-  it('targets every pending changeset at the repository package', () => {
+  it('targets the renamed package in every pending changeset', () => {
     for (const file of readdirSync('.changeset').filter(
-      (name) => name.endsWith('.md') && name !== 'README.md'
+      (file) => file.endsWith('.md') && file !== 'README.md'
     )) {
-      const content = readFileSync(join('.changeset', file), 'utf8');
-      const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-      expect(frontmatter?.[1].trim()).toMatch(
+      const frontmatter = readFileSync(join('.changeset', file), 'utf8')
+        .split('---')[1]
+        .trim();
+      expect(frontmatter).toMatch(
         /^'@link-assistant\/law': (patch|minor|major)$/
       );
     }
@@ -75,6 +68,10 @@ describe('publishable package metadata', () => {
     });
     expect(existsSync('bin/example-package-name.js')).toBe(true);
     expect(existsSync('bin/law.js')).toBe(true);
+    expect(lockJson.packages[''].bin).toEqual({
+      'example-package-name': 'bin/example-package-name.js',
+      law: 'bin/law.js',
+    });
   });
 
   it('runs package functions through the CLI command', () => {

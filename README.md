@@ -1,13 +1,12 @@
-# Law
+# law
 
-A static laws browser with an isomorphic law conversion pipeline and CLI.
-
-The npm package is `@link-assistant/law`, published publicly by the Changesets
-release pipeline in `.github/workflows/release.yml`.
+`@link-assistant/law` is a static laws browser with an isomorphic law conversion
+pipeline and a `law` CLI. It uses the AI-driven JavaScript/TypeScript development
+pipeline for testing and releases.
 
 ## Laws Browser
 
-This repository is a static laws browser for legal agents and people,
+This repository is also a static laws browser for legal agents and people,
 published at <https://link-assistant.github.io/law/>. Every law it knows how
 to download is listed in [`data/registry.lino`](data/registry.lino) (Links
 Notation), together with the legal basis that decides how it may be shown:
@@ -29,6 +28,10 @@ isomorphic: the same code runs in CI/CD, locally (`law` CLI) and in the
 browser bundle (`src/web/viewer.js`).
 
 ```bash
+npm install --global @link-assistant/law      # install the published CLI
+law list                                    # list available laws
+
+# Or run from a source checkout:
 npm run law:validate                         # check data/registry.lino
 node bin/law.js list                         # documents and their modes
 node bin/law.js fetch ru/constitution/ru     # one law as unified JSON
@@ -68,19 +71,11 @@ The research behind the registry is in
 
 ### Using This Template
 
-The project retains development tooling from the JavaScript/TypeScript pipeline
-template. To reuse it for another repository, follow the package-name checklist
-under [Configuration](#updating-package-name).
-
-### Installing the Package
-
-After the next release, install the repository-specific package:
-
-```bash
-npm install --global @link-assistant/law
-law validate
-law list
-```
+1. Click "Use this template" on GitHub to create a new repository
+2. Clone your new repository
+3. Update `package.json` with your package name and description
+4. Install dependencies: `bun install`
+5. Start developing!
 
 ### Development
 
@@ -201,11 +196,10 @@ The release workflow uses [Changesets](https://github.com/changesets/changesets)
 > **First release of a brand-new package**: OIDC trusted publishing cannot
 > create a package that does not exist yet (the first publish fails with
 > `E404`, because a trusted publisher can only be configured for an existing
-> package). To bootstrap, add a repository secret named `NPM_TOKEN` (a
-> granular/automation token with publish access). The release workflow passes
-> it as `NODE_AUTH_TOKEN` automatically. Once the package exists and OIDC
-> trusted publishing is configured on npmjs.com, the token becomes optional and
-> can be removed.
+> package). Follow the [npm publishing runbook](docs/npm-publishing.md) to
+> bootstrap `@link-assistant/law` with a granular `NPM_TOKEN` with publish access
+> and bypass 2FA, configure trusted publishing for `link-assistant/law` and
+> `release.yml`, delete the secret, and verify a token-free release.
 
 #### Manual Releases
 
@@ -329,22 +323,13 @@ Add regex patterns to `.lycheeignore` to exclude URLs from checks (e.g., local d
 
 ## Configuration
 
-### Updating Package Name
+### Package Identity
 
-The package name for this repository is `@link-assistant/law`. When reusing the
-project for another repository, update:
-
-1. `package.json`: package name, description and repository URL
-2. `package-lock.json`: root package names and CLI metadata
-3. `.changeset/*.md`: every pending release fragment's package name
-4. Package identity tests and documentation
-
-Release scripts derive the package name from `package.json` at runtime, so no
-script-level package-name constants need to be edited during template adoption.
-`publishConfig.access` and `.changeset/config.json` both specify public access.
-Configure npm trusted publishing for `@link-assistant/law` with GitHub repository
-`link-assistant/law` and workflow `release.yml`. For the first publish of a new
-package, the pipeline also supports its existing `NPM_TOKEN` bootstrap fallback.
+The published package is `@link-assistant/law`, from `link-assistant/law`.
+Release scripts derive the package name from `package.json` at runtime.
+When renaming a package, update the manifest, root lockfile metadata and all
+pending changeset headers together. Keep `repository.url` aligned with the
+publishing repository for npm provenance.
 
 ### Protected-Branch Release Pull Requests
 

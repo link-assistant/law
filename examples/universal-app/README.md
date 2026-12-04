@@ -12,21 +12,27 @@ Capacitor mobile projects.
 
 ## Local Setup
 
+Use Node.js 24 (Node.js 22.12 or newer is required by the development tooling).
+
 ```bash
 npm install --prefix examples/universal-app
 ```
 
-The example's build tools require Node.js 22 or later. Its lockfile overrides
-`tar` to 8.1.2 to resolve the tar 7 extraction advisories. Capacitor and
-electron-builder already use compatible file APIs. The `postinstall` script
-migrates node-gyp's streaming extraction to tar 8's `input` option while retaining
-the checksum pipeline. It fails if the expected source changes, so dependency
-updates require review. Keep install scripts enabled when installing this app.
+The example overrides `tar` to v8 to fix extraction vulnerabilities in the v7
+versions used by Capacitor, electron-builder and node-gyp. Installation applies
+the small [upstream node-gyp migration](https://github.com/nodejs/node-gyp/pull/3396)
+to its header-download pipeline. If installing with `--ignore-scripts`, run
+`npm run postinstall --prefix examples/universal-app` before using native builds.
+Dependency updates fail installation if the expected patch location changes;
+review or remove the backport once node-gyp ships tar v8 support.
 
-Run the small archive regression suite with
-`npm --prefix examples/universal-app run test:archive-tools`. The example workflow
-also runs it on Linux, macOS, and Windows before packaging. It requires no SDK,
-compiler, or publishing credentials.
+Run the archive-tooling regressions with
+`npm test --prefix examples/universal-app`. The tests use small local archives,
+mocked downloads and a local HTTP server to verify node-gyp header extraction,
+checksum and stream failures, Capacitor templates and Electron archives without
+downloading an SDK or compiling native code. CI runs them on Linux, macOS and
+Windows. The root Bun suite targets `./tests` because the example installs its
+development dependencies separately.
 
 ## Web
 
