@@ -222,11 +222,15 @@ function rowText(row) {
 export function referencesIn(node) {
   return [...walk({ children: [node] })].flatMap((item) => {
     const target = attr(item, 'href') ?? attr(item, 'xlink:href');
-    if (!target || !/^(?:#|https?:\/\/|\/)/u.test(target)) {
+    if (!target || /^(?!https?:)[a-z][a-z\d+.-]*:/iu.test(target)) {
       return [];
     }
     return [
-      { relation: attr(item, 'data-law-relation') ?? 'refers-to', target },
+      {
+        relation: attr(item, 'data-law-relation') ?? 'refers-to',
+        target,
+        publisher: true,
+      },
     ];
   });
 }

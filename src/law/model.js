@@ -22,7 +22,7 @@ export function unit({ id, kind, num, heading, text, parent = null, level }) {
   return { ...value, parent, level };
 }
 
-/** Preserve published aliases; disambiguate by source position, never a repair counter. */
+/** Published aliases retain their collision prefixes; source positions define identity. */
 export function finalizeUnits(units) {
   const hasChildren = new Set(units.map((item) => item.parent));
   const lastIndex = new Map(units.map((item, index) => [item.id, index]));
@@ -38,11 +38,15 @@ export function finalizeUnits(units) {
     const position = item.position ?? String(ordinal);
     positions.set(item.kind, ordinal);
     const parent = renamed.get(item.parent) ?? item.parent;
-    const id = seen.has(item.id) ? `${item.id}--at-${slug(position)}` : item.id;
+    let id = item.id;
     if (seen.has(id)) {
-      throw new Error(`Conflicting anchor ${id}`);
+      const base = parent ? `${parent}-${item.id}` : item.id;
+      id = base;
+      for (let suffix = 2; seen.has(id); suffix += 1) {
+        id = `${base}-${suffix}`;
+      }
+      renamed.set(item.id, id);
     }
-    renamed.set(item.id, id);
     seen.add(id);
     return { ...item, id, parent, position: String(position) };
   });
@@ -73,17 +77,24 @@ function editionFields(fields) {
 }
 
 function targetResolver(nodes, sourceNodes, sourceUrl) {
-  return (target) => {
-    const local = target.startsWith('#')
-      ? decodeURIComponent(target.slice(1))
-      : target;
+  return (target, publisher) => {
+    const url = publisher && sourceUrl ? new URL(target, sourceUrl) : null;
+    const fragment = target.startsWith('#')
+      ? target.slice(1)
+      : url?.hash && url.href.split('#')[0] === sourceUrl.split('#')[0]
+        ? url.hash.slice(1)
+        : null;
+    const local = fragment === null ? target : decodeURIComponent(fragment);
     const known = sourceNodes.get(local) ?? nodes.get(local);
     if (known) {
       return known;
     }
-    return /^(?:#|\/)/u.test(target) && sourceUrl
-      ? new URL(target, sourceUrl).href
-      : target;
+    return (
+      url?.href ??
+      (/^(?:#|\/)/u.test(target) && sourceUrl
+        ? new URL(target, sourceUrl).href
+        : target)
+    );
   };
 }
 
@@ -106,8 +117,12 @@ function addUnit(graph, item, node, { law, language, nodes, resolveTarget }) {
       graph.relate(node, `${relation}-${language}`, literal(item[field]));
     }
   }
-  for (const { relation, target } of item.references ?? []) {
-    graph.relate(node, relation ?? 'refers-to', resolveTarget(target));
+  for (const { relation, target, publisher } of item.references ?? []) {
+    graph.relate(
+      node,
+      relation ?? 'refers-to',
+      resolveTarget(target, publisher)
+    );
   }
 }
 

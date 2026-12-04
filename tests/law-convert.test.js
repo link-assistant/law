@@ -287,7 +287,7 @@ describe('unified law model', () => {
     });
     const view = documentView(document);
     expect(view.title).toBe('T');
-    expect(ids(view.units)).toEqual(['a', 'p', 'b', 'b--at-3']);
+    expect(ids(view.units)).toEqual(['a', 'p', 'b', 'p-b']);
     expect(validateDocument(document)).toEqual([]);
     expect(validateDocument({ units: [] })).toContain('document has no units');
   });

@@ -254,7 +254,7 @@ describe('publisher references and data profiles', () => {
       },
       {
         pages: [
-          '<p id="one">Article 1. First</p><p>See <a href="#two">Article 2</a> and <a data-law-relation="amends" href="https://publisher.test/other#17">another act</a>.</p><p id="two">Article 2. Second</p><p>See <a href="#one">Article 1</a>.</p>',
+          '<p id="one">Article 1. First</p><p>See <a href="#two">Article 2</a> and <a data-law-relation="amends" href="https://publisher.test/other#17">another act</a>.</p><p id="two">Article 2. Second</p><p>See <a href="https://publisher.test/law#one">Article 1</a> and <a href="other.html#5">a related law</a>.</p>',
         ],
       }
     );
@@ -274,6 +274,11 @@ describe('publisher references and data profiles', () => {
         (ref) =>
           ref.relation === 'amends' &&
           ref.target === 'https://publisher.test/other#17'
+      )
+    ).toBe(true);
+    expect(
+      b.references.some(
+        (ref) => ref.target === 'https://publisher.test/other.html#5'
       )
     ).toBe(true);
     const pages = renderDocumentPages(document, { shardBytes: 1 });
