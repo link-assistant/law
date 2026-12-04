@@ -287,6 +287,38 @@ describe('publisher references and data profiles', () => {
     );
   });
 
+  it('aligns localized chapter kinds before comparing translation topology', () => {
+    const headings = {
+      en: 'CHAPTER I',
+      nl: 'HOOFDSTUK I',
+      mt: 'KAPITOLU I',
+      ro: 'CAPITOLUL I',
+    };
+    const editions = Object.entries(headings).map(([language, heading]) =>
+      toDocument(
+        {
+          ...metadata,
+          id: 'eu/test',
+          key: `eu/test/${language}`,
+          language,
+          format: 'html',
+          profile: 'eu-oj',
+        },
+        {
+          pages: [
+            `<p class="oj-ti-section-1">${heading}</p><p class="oj-ti-art">1</p><p>Text</p>`,
+          ],
+        }
+      )
+    );
+    for (const edition of editions) {
+      expect(documentUnits(edition)[0].node).toBe(
+        unitNode('eu/test', 'chapter', '1')
+      );
+      expect(translationCheck(editions[0], edition).lossless).toBe(true);
+    }
+  });
+
   it('loads the published vocabularies and compiles custom profiles as data', () => {
     const data = fromLino(readFileSync('data/vocabulary.lino', 'utf8'), {
       listKeys: [

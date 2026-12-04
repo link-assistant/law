@@ -47,6 +47,9 @@ relations:
 kindAliases:
   chapter chapter
   chapitre chapter
+  hoofdstuk chapter
+  kapitolu chapter
+  capitolul chapter
   kapitel chapter
   capo chapter
   capítulo chapter
