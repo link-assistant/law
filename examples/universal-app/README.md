@@ -16,6 +16,18 @@ Capacitor mobile projects.
 npm install --prefix examples/universal-app
 ```
 
+The example's build tools require Node.js 22 or later. Its lockfile overrides
+`tar` to 8.1.2 to resolve the tar 7 extraction advisories. Capacitor and
+electron-builder already use compatible file APIs. The `postinstall` script
+migrates node-gyp's streaming extraction to tar 8's `input` option while retaining
+the checksum pipeline. It fails if the expected source changes, so dependency
+updates require review. Keep install scripts enabled when installing this app.
+
+Run the small archive regression suite with
+`npm --prefix examples/universal-app run test:archive-tools`. The example workflow
+also runs it on Linux, macOS, and Windows before packaging. It requires no SDK,
+compiler, or publishing credentials.
+
 ## Web
 
 ```bash
