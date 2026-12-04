@@ -59,10 +59,11 @@ classic-token advice with the granular-token sequence.
   node --test --test-timeout=30000 tests/node-gyp-tar-patch.test.js tests/package-metadata.test.js tests/release-preflight.test.js tests/publish-failure-classifier.test.js tests/changeset-config.test.js tests/workflow-reliability.test.js tests/security-workflow.test.js tests/links-workflow.test.js
   ```
 
-- `npm run check` passes (repository lint, formatting and duplication at 7.89%).
+- `npm run check` passes (repository lint, formatting and duplication at 7.71%).
 - `npm pack --dry-run --ignore-scripts --json` produces
   `@link-assistant/law@0.11.31`, with both CLI commands and the registry in
-  the runtime package, including the graph vocabularies merged from `main`.
+  the 36-file runtime package (65,950 compressed bytes at inspection), including
+  the graph vocabularies merged from `main`.
 - `changeset status` resolves all seven pending fragments to
   `@link-assistant/law@1.0.0`; there are no references to a missing package.
   The graph migration's existing major fragment determines this bump. The PR adds one patch
