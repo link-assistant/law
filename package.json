@@ -13,6 +13,8 @@
     "bin/",
     "src/",
     "data/registry.lino",
+    "data/vocabulary.lino",
+    "data/profiles.lino",
     "CHANGELOG.md",
     "LICENSE",
     "README.md"
@@ -96,6 +98,7 @@
     ]
   },
   "dependencies": {
+    "@noble/hashes": "^1.8.0",
     "domhandler": "^6.0.1",
     "domutils": "^4.0.2",
     "fflate": "^0.8.3",

@@ -330,7 +330,7 @@ jobs:
         run: bash scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        if: matrix.runtime == 'node'
+        # Bun and Deno fixtures also spawn the real Node/npm release tools.
         uses: actions/setup-node@v6
         with:
           node-version: '24.x'

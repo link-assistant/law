@@ -73,5 +73,11 @@
     "win": {
       "target": "nsis"
     }
+  },
+  "overrides": {
+    "tar": "^8.0.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

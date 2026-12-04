@@ -3,14 +3,17 @@
  * `laws/<key>.json.gz`; live mode downloads the original in the browser and
  * converts it with the same code the CI build uses.
  */
+import { documentView } from '../law/model.js';
 import { PoliteFetcher } from '../law/fetcher.js';
-import { fetchTarget, legalOf, toDocument } from '../law/pipeline.js';
+import { fetchTarget, toDocument } from '../law/pipeline.js';
 import { expandRegistry, parseRegistry } from '../law/registry.js';
 import {
   escapeHtml,
   renderContents,
   renderHeader,
   renderUnits,
+  referenceHref,
+  referenceLabel,
 } from '../law/render.js';
 
 const PROXY_KEY = 'law.proxy';
@@ -79,7 +82,7 @@ async function loadLive(entry) {
   const document = toDocument(target, fetched, {
     source: registry.sources[target.source],
   });
-  return { ...document, legal: legalOf(registry.sources[target.source]) };
+  return document;
 }
 
 function downloadLink(document) {
@@ -90,14 +93,16 @@ function downloadLink(document) {
   return `<a download="${escapeHtml(name)}" href="${URL.createObjectURL(blob)}">Download unified JSON</a>`;
 }
 
-function show(document, { live }) {
+function show(input, { live, language }) {
+  const document = documentView(input, language);
   const contents = renderContents(document.units, () => '');
   $('#document').innerHTML =
-    `${renderHeader(document, { root: '' })}${live ? `<p>${downloadLink(document)}</p>` : ''}<details class="toc"><summary>Contents</summary>${contents}</details><main>${renderUnits(document.units)}</main>`;
+    `${renderHeader(document, { root: '' })}${live ? `<p>${downloadLink(input)}</p>` : ''}<details class="toc"><summary>Contents</summary>${contents}</details><main>${renderUnits(document.units, { hrefOfNode: referenceHref(document), labelOfNode: referenceLabel(document) })}</main>`;
   window.document.title = document.title;
   const id = decodeURIComponent(location.hash.slice(1));
   if (id) {
-    window.document.getElementById(id)?.scrollIntoView();
+    const anchor = document.anchors[id] ?? id;
+    window.document.getElementById(anchor)?.scrollIntoView();
   }
 }
 
@@ -110,7 +115,11 @@ function corsHint(entry) {
 
 async function view(key, live) {
   const catalog = await getJson('catalog.json');
-  const entry = catalog.entries.find((item) => item.key === key);
+  const law = key.slice(0, key.lastIndexOf('/'));
+  const entry =
+    catalog.entries.find((item) => item.key === key) ??
+    catalog.entries.find((item) => item.id === law && item.language === 'en') ??
+    catalog.entries.find((item) => item.id === law);
   if (!entry) {
     throw new Error(`Unknown law ${key}`);
   }
@@ -127,7 +136,7 @@ async function view(key, live) {
     `<p>${useLive ? `Loading live from <a href="${escapeHtml(entry.sourceUrl)}">the original</a> and converting in your browser…${escapeHtml(corsHint(entry))}` : 'Loading mirrored copy…'}</p>`
   );
   const document = useLive ? await loadLive(entry) : await getJson(entry.json);
-  show(document, { live: useLive });
+  show(document, { live: useLive, language: entry.language });
   setStatus(
     `<p>${useLive ? 'Live conversion' : 'Mirrored copy'} · ${other}</p>`
   );
