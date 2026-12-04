@@ -2,6 +2,7 @@ import { describe, it, expect } from 'test-anywhere';
 import {
   existsSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -37,13 +38,27 @@ function windowsSymlinkSkipReason() {
 const symlinkSkipReason = windowsSymlinkSkipReason();
 
 describe('publishable package metadata', () => {
-  it('uses the real link-foundation example package name', () => {
-    expect(packageJson.name).toBe('@link-foundation/example-package-name');
+  it('uses the repository-specific law package identity', () => {
+    expect(packageJson.name).toBe('@link-assistant/law');
     expect(packageJson.publishConfig).toEqual({ access: 'public' });
-    expect(lockJson.name).toBe('@link-foundation/example-package-name');
-    expect(lockJson.packages[''].name).toBe(
-      '@link-foundation/example-package-name'
+    expect(lockJson.name).toBe('@link-assistant/law');
+    expect(lockJson.packages[''].name).toBe('@link-assistant/law');
+    expect(packageJson.repository.url).toBe(
+      'git+https://github.com/link-assistant/law.git'
     );
+  });
+
+  it('targets the renamed package in every pending changeset', () => {
+    for (const file of readdirSync('.changeset').filter(
+      (file) => file.endsWith('.md') && file !== 'README.md'
+    )) {
+      const frontmatter = readFileSync(join('.changeset', file), 'utf8')
+        .split('---')[1]
+        .trim();
+      expect(frontmatter).toMatch(
+        /^'@link-assistant\/law': (patch|minor|major)$/
+      );
+    }
   });
 
   it('defines globally installable CLI commands', () => {
@@ -53,6 +68,10 @@ describe('publishable package metadata', () => {
     });
     expect(existsSync('bin/example-package-name.js')).toBe(true);
     expect(existsSync('bin/law.js')).toBe(true);
+    expect(lockJson.packages[''].bin).toEqual({
+      'example-package-name': 'bin/example-package-name.js',
+      law: 'bin/law.js',
+    });
   });
 
   it('runs package functions through the CLI command', () => {

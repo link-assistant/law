@@ -8,9 +8,12 @@
   "allowScripts": {
     "electron-winstaller": true,
     "esbuild": true,
-    "fsevents": true
+    "fsevents": true,
+    "universal-example-app": true
   },
   "scripts": {
+    "postinstall": "node scripts/patch-node-gyp.mjs",
+    "test": "node --test --test-timeout=30000 tests/tar-tooling.check.js",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
@@ -41,6 +44,9 @@
     "electron-builder": "^26.15.3",
     "vite": "^6.4.1"
   },
+  "overrides": {
+    "tar": "^8.1.2"
+  },
   "build": {
     "appId": "foundation.link.template.example",
     "productName": "Universal Example App",
@@ -67,9 +73,6 @@
     "win": {
       "target": "nsis"
     }
-  },
-  "overrides": {
-    "tar": "^8.0.2"
   },
   "engines": {
     "node": ">=22"
