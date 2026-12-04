@@ -10,7 +10,7 @@
  * - Deno: deno run examples/law-convert.mjs
  */
 import { convert } from '../src/law/convert/index.js';
-import { lawDocument } from '../src/law/model.js';
+import { lawDocument, documentView } from '../src/law/model.js';
 import { renderUnits } from '../src/law/render.js';
 
 const page = `<html><body><div class="text">
@@ -28,14 +28,16 @@ const { units } = convert({
   profile: 'ru',
 });
 
-const document = lawDocument({
-  id: 'example/law',
-  title: 'Пример закона',
-  jurisdiction: 'RU',
-  language: 'ru',
-  sourceUrl: 'https://example.org/law',
-  units,
-});
+const document = documentView(
+  lawDocument({
+    id: 'example/law',
+    title: 'Пример закона',
+    jurisdiction: 'RU',
+    language: 'ru',
+    sourceUrl: 'https://example.org/law',
+    units,
+  })
+);
 
 for (const item of document.units) {
   console.log(`${item.id.padEnd(16)} ${item.kind} ${item.num ?? ''}`.trim());

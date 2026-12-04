@@ -3,6 +3,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { PoliteFetcher } from '../src/law/fetcher.js';
 import { parseRegistry, expandRegistry } from '../src/law/registry.js';
+import { documentView } from '../src/law/model.js';
 import { buildTarget, collectionTargets } from '../src/law/pipeline.js';
 
 const dir = process.argv[2] ?? '/tmp/dl';
@@ -65,7 +66,8 @@ const fetcher = new PoliteFetcher({
 });
 const registry = parseRegistry(readFileSync('data/registry.lino', 'utf8'));
 const report = (result) => {
-  const { target, document, error } = result;
+  const { target, error } = result;
+  const document = result.document && documentView(result.document);
   console.log(
     target.key.padEnd(30),
     document

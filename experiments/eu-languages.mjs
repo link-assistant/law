@@ -3,6 +3,7 @@
 // Usage: node experiments/eu-languages.mjs [document-prefix]
 import { readFileSync } from 'node:fs';
 import { PoliteFetcher } from '../src/law/fetcher.js';
+import { documentUnits } from '../src/law/model.js';
 import { buildTarget } from '../src/law/pipeline.js';
 import { documentTargets, parseRegistry } from '../src/law/registry.js';
 
@@ -32,7 +33,7 @@ for (const [id, raw] of Object.entries(registry.documents)) {
     const ms = Date.now() - started;
     console.log(
       result.document
-        ? `ok ${target.key} ${result.document.units.length} units ${ms} ms`
+        ? `ok ${target.key} ${documentUnits(result.document).length} units ${ms} ms`
         : `error ${target.key} ${result.error}`
     );
   }

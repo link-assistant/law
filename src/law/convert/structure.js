@@ -245,7 +245,7 @@ function runProfile(blocks, profile, { leafKind, contents }) {
  * Convert blocks with a structure profile.
  * @param {{ text: string, className: string }[]} blocks
  * @param {{ profile: string, leafKind?: string }} options
- * @returns {import('../model.js').LawUnit[]}
+ * @returns {object[]} Converter staging units, before graph construction.
  */
 export function convertBlocks(blocks, { profile: name, leafKind } = {}) {
   const profile = getProfile(name);
