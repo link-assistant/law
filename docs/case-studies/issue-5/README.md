@@ -62,10 +62,10 @@ classic-token advice with the granular-token sequence.
 - `npm run check` passes (repository lint, formatting and duplication at 7.89%).
 - `npm pack --dry-run --ignore-scripts --json` produces
   `@link-assistant/law@0.11.31`, with both CLI commands and the registry in
-  the 29-file runtime package (59,809 compressed bytes at inspection).
-- `changeset status` resolves all six pending fragments to
-  `@link-assistant/law@0.12.0`; there are no references to a missing package.
-  The existing minor fragment determines this bump. The PR adds one patch
+  the runtime package, including the graph vocabularies merged from `main`.
+- `changeset status` resolves all seven pending fragments to
+  `@link-assistant/law@1.0.0`; there are no references to a missing package.
+  The graph migration's existing major fragment determines this bump. The PR adds one patch
   fragment instead of manually changing the version.
 - The public npm metadata endpoint returned HTTP 404 for
   `@link-assistant/law` on 2026-12-04. The response is preserved locally in
@@ -143,3 +143,12 @@ identify `tests/issue-228-regressions.test.js` as the failure. Add the example's
 own package name to its allowlist and update the regression's expected list.
 That existing 12-test file fails before the entry and passes after it under
 Node, Bun and Deno (`install-policy-*-after.log`).
+
+Before finalization, `main` advanced to `b518964` with the graph migration.
+Merge that history and rename its pending major changeset to the new package
+identity. The Node/Linux job on the previous head had already simulated that
+fresh merge and reproduced the stale changeset name:
+`final-node-linux-145405495202.log`, lines 1598–1605. Consolidate the overlapping
+example overrides into one `tar: ^8.1.2` entry. After integration, the 22 package,
+install-policy and backport tests pass, both high-severity npm audits pass,
+and Changesets calculates `1.0.0` without editing the version manually.
