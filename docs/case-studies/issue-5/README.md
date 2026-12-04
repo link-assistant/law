@@ -17,7 +17,7 @@ package identity; it does not request changes to that repository here.
 | Preserve the release path and existing functionality       | Keep both CLI commands and derive release names from package metadata                                        | CLI tests, OIDC exchange URL test and release workflow tests                                                                           |
 | Explain and support the initial token publish              | Document granular token publish access, bypass 2FA, scope access and the exact workflow/repository           | Offline 404 bootstrap and rejected-token regression tests                                                                              |
 | Configure trusted publishing, delete the token and re-run  | Provide exact commands and success checks                                                                    | Live publish and token-free release require package-owner credentials and the rename on `main`; unfinished until those actions succeed |
-| Prepare PR #6                                              | Add patch changesets, update PR, review diff, verify CI and wait for automated reviews                       | Local checks pass; live CI and review results are recorded in PR #6                                                                    |
+| Prepare PR #6                                              | Add one patch changeset, update PR, review diff, verify CI and wait for automated reviews                    | Local checks pass; live CI and review results are recorded in PR #6                                                                    |
 | Fix both npm audit jobs                                    | Update cross-spawn in both locks; override the example's tar to v8 and backport the node-gyp input migration | Both unchanged high-severity audit commands pass; offline archive tests cover each tar consumer                                        |
 | Fix broken documentation links                             | Replace the removed Changesets common-questions page with its current FAQ                                    | Verify the upstream contents API and the full CI link check                                                                            |
 | Fix the release pipeline status                            | Re-run the runtime/OS matrix after GitHub's macOS runner-acquisition failure                                 | Preserve the runner annotation; require the full matrix and terminal gate to pass on the final commit                                  |
@@ -63,10 +63,10 @@ classic-token advice with the granular-token sequence.
 - `npm pack --dry-run --ignore-scripts --json` produces
   `@link-assistant/law@0.11.31`, with both CLI commands and the registry in
   the 29-file runtime package (59,809 compressed bytes at inspection).
-- `changeset status` resolves all seven pending fragments to
+- `changeset status` resolves all six pending fragments to
   `@link-assistant/law@0.12.0`; there are no references to a missing package.
-  The existing minor fragment determines this bump. The PR adds patch
-  fragments instead of manually changing the version.
+  The existing minor fragment determines this bump. The PR adds one patch
+  fragment instead of manually changing the version.
 - The public npm metadata endpoint returned HTTP 404 for
   `@link-assistant/law` on 2026-12-04. The response is preserved locally in
   `ci-logs/npm-law-metadata.json.log`. No `NPM_TOKEN` or `NODE_AUTH_TOKEN` is present
@@ -128,3 +128,9 @@ handling: PR preflight reports missing npm credentials without blocking checks;
 release-mode preflight fails explicitly with token/trusted-publisher setup
 instructions. The operational requirements in the preceding section remain
 unfinished until an npm maintainer performs them after merge.
+
+The first CI follow-up run (`47429682593`) also caught two added changesets:
+`final-changesets-145388930383.log`, lines 220–229. This repository requires
+exactly one added fragment per PR, so the archive-tooling notes are combined
+with the identity fragment. The existing Changesets validator verifies the
+final committed PR diff against `origin/main` before pushing.
