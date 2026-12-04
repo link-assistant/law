@@ -7,6 +7,7 @@ if (process.env.DEBUG_CHANGESET_FIXTURE) {
   const { syncBuiltinESMExports } = require('node:module');
   const report = (operation, value) =>
     console.error(`[changeset fixture] ${operation}: ${JSON.stringify(value)}`);
+  report('runtime', { node: process.version });
   for (const method of ['spawn', 'execFile']) {
     const original = childProcess[method];
     childProcess[method] = function (command, args, ...rest) {
