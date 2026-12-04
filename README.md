@@ -89,7 +89,7 @@ law list
 bun install
 
 # Run tests
-bun test --timeout 30000
+bun test --timeout 30000 ./tests
 
 # Or with other runtimes:
 npm test
@@ -253,7 +253,7 @@ See [CI-TIMEOUT-BUDGETS.md](docs/CI-TIMEOUT-BUDGETS.md).
 
 Individual tests are also capped inside supported runners:
 `npm test` runs `node --test --test-timeout=30000`, and the CI Bun
-runner uses `bun test --timeout 30000`. Both bound a _single test_, not
+runner uses `bun test --timeout 30000 ./tests`. Both bound a _single test_, not
 the suite, which is why the suite budget above exists. Deno does not
 provide a single global per-test timeout flag, so Deno tests are
 protected by their step budget and the matrix job backstop.
@@ -409,7 +409,7 @@ Configured in `.prettierrc`:
 
 | Script                               | Description                                           |
 | ------------------------------------ | ----------------------------------------------------- |
-| `bun test --timeout 30000`           | Run tests with Bun and a 30s per-test cap             |
+| `bun test --timeout 30000 ./tests`   | Run root tests with Bun and a 30s per-test cap        |
 | `npm test`                           | Run tests with Node.js and a 30s per-test cap         |
 | `bun run lint`                       | Check code with ESLint                                |
 | `bun run lint:fix`                   | Fix ESLint issues automatically                       |

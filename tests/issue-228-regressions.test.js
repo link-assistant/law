@@ -83,12 +83,13 @@ describe('Deno lock and npm install script policies', () => {
     }
   });
 
-  it('requires an explicit decision for every install script, including optional OS packages', () => {
+  it('requires an explicit decision for every dependency install script, including optional OS packages', () => {
     const root = 'examples/universal-app/';
     const pkg = JSON.parse(read(`${root}package.json`));
     const lock = JSON.parse(read(`${root}package-lock.json`));
     const scripts = Object.entries(lock.packages)
-      .filter(([, info]) => info.hasInstallScript)
+      // npm's allowScripts policy governs dependencies, not root lifecycle hooks.
+      .filter(([entry, info]) => entry !== '' && info.hasInstallScript)
       .map(([entry, info]) => info.name ?? entry.split('node_modules/').at(-1));
     expect(scripts.length).toBeGreaterThan(0);
     for (const name of scripts) {
