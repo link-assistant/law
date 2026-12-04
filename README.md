@@ -1,10 +1,8 @@
-# js-ai-driven-development-pipeline-template
+# law
 
-A comprehensive template for AI-driven JavaScript/TypeScript development with full CI/CD pipeline support.
-
-This repository publishes the real test package
-`@link-foundation/example-package-name` so the template release pipeline is
-validated end to end with npm trusted publishing.
+`@link-assistant/law` is a static laws browser with an isomorphic law conversion
+pipeline and a `law` CLI. It uses the AI-driven JavaScript/TypeScript development
+pipeline for testing and releases.
 
 ## Laws Browser
 
@@ -30,6 +28,10 @@ isomorphic: the same code runs in CI/CD, locally (`law` CLI) and in the
 browser bundle (`src/web/viewer.js`).
 
 ```bash
+npm install --global @link-assistant/law      # install the published CLI
+law list                                    # list available laws
+
+# Or run from a source checkout:
 npm run law:validate                         # check data/registry.lino
 node bin/law.js list                         # documents and their modes
 node bin/law.js fetch ru/constitution/ru     # one law as unified JSON
@@ -185,11 +187,10 @@ The release workflow uses [Changesets](https://github.com/changesets/changesets)
 > **First release of a brand-new package**: OIDC trusted publishing cannot
 > create a package that does not exist yet (the first publish fails with
 > `E404`, because a trusted publisher can only be configured for an existing
-> package). To bootstrap, add a repository secret named `NPM_TOKEN` (a
-> granular/automation token with publish access). The release workflow passes
-> it as `NODE_AUTH_TOKEN` automatically. Once the package exists and OIDC
-> trusted publishing is configured on npmjs.com, the token becomes optional and
-> can be removed.
+> package). Follow the [npm publishing runbook](docs/npm-publishing.md) to
+> bootstrap `@link-assistant/law` with a granular `NPM_TOKEN` with publish access
+> and bypass 2FA, configure trusted publishing for `link-assistant/law` and
+> `release.yml`, delete the secret, and verify a token-free release.
 
 #### Manual Releases
 
@@ -313,15 +314,13 @@ Add regex patterns to `.lycheeignore` to exclude URLs from checks (e.g., local d
 
 ## Configuration
 
-### Updating Package Name
+### Package Identity
 
-After creating a repository from this template, update the package name in:
-
-1. `package.json`: replace `"@link-foundation/example-package-name"` with your package name
-2. `.changeset/config.json`: Package references
-
-Release scripts derive the package name from `package.json` at runtime, so no
-script-level package-name constants need to be edited during template adoption.
+The published package is `@link-assistant/law`, from `link-assistant/law`.
+Release scripts derive the package name from `package.json` at runtime.
+When renaming a package, update the manifest, root lockfile metadata and all
+pending changeset headers together. Keep `repository.url` aligned with the
+publishing repository for npm provenance.
 
 ### Protected-Branch Release Pull Requests
 

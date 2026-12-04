@@ -119,7 +119,7 @@ check_npm_oidc() {
       if [ -n "${NPM_TOKEN:-}" ]; then
         printf '  SKIP: npm package exchange returned 404; checking the documented NPM_TOKEN bootstrap fallback\n'
       else
-        bad 'npm OIDC package exchange rejected (404); configure a trusted publisher or bootstrap token'
+        bad 'npm OIDC package exchange rejected (404); bootstrap with NPM_TOKEN (granular token with publish access and bypass 2FA), then configure trusted publishing for release.yml and delete NPM_TOKEN; see docs/npm-publishing.md'
       fi
       ;;
     401 | 403)

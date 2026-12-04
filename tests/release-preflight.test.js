@@ -173,7 +173,7 @@ describe('release-preflight probe behaviour (offline, curl stub)', () => {
         'audience=npm%3Aregistry.npmjs.org'
       );
       expect(readFileSync(join(fixtures, 'requests'), 'utf8')).toContain(
-        '/exchange/package/%40link-foundation%2Fexample-package-name'
+        '/exchange/package/%40link-assistant%2Flaw'
       );
       expect(stdout).not.toContain('private-fixture');
     }
@@ -331,6 +331,49 @@ describe('release-preflight npm token diagnostics', () => {
 });
 
 describe('npm OIDC package exchange regression', () => {
+  for (const mode of ['report', 'release']) {
+    itUnless(sandboxed)(
+      `explains the missing bootstrap setup in ${mode} mode`,
+      async () => {
+        const fixtures = makeFixtures({ exchangeStatus: 404 });
+        const summary = join(fixtures, 'summary.md');
+        const { code, stdout } = await runPreflight(
+          {
+            PREFLIGHT_MODE: mode,
+            ACTIONS_ID_TOKEN_REQUEST_URL: OIDC_URL,
+            GITHUB_STEP_SUMMARY: summary,
+          },
+          fixtures
+        );
+        expect(code).toBe(mode === 'report' ? 0 : 1);
+        for (const output of [stdout, readFileSync(summary, 'utf8')]) {
+          expect(output).toContain('NPM_TOKEN');
+          expect(output).toContain('bypass 2FA');
+          expect(output).toContain('release.yml');
+          expect(output).toContain('docs/npm-publishing.md');
+        }
+      }
+    );
+  }
+  for (const whoamiStatus of [401, 500]) {
+    itUnless(sandboxed)(
+      `blocks bootstrap when the token probe answers ${whoamiStatus}`,
+      async () => {
+        const fixtures = makeFixtures({ exchangeStatus: 404, whoamiStatus });
+        const { code, stdout } = await runPreflight(
+          {
+            PREFLIGHT_MODE: 'release',
+            ACTIONS_ID_TOKEN_REQUEST_URL: OIDC_URL,
+            NPM_TOKEN: 'private-bootstrap-token',
+          },
+          fixtures
+        );
+        expect(code).toBe(1);
+        expect(stdout).not.toContain('private-bootstrap-token');
+        expect(stdout).not.toContain('npm OIDC package exchange verified');
+      }
+    );
+  }
   for (const exchangeStatus of [401, 403, 404, 429, 500, 0]) {
     itUnless(sandboxed)(
       `does not allow Docker success to hide npm exchange status ${exchangeStatus}`,
