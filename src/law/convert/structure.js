@@ -56,6 +56,12 @@ function appendText(target, text) {
   target.text = target.text ? `${target.text}\n${text}` : text;
 }
 
+function appendReferences(unit, references = []) {
+  if (references.length) {
+    unit.references = [...(unit.references ?? []), ...references];
+  }
+}
+
 /** Skips a table of contents: from `stopAt` until its first entry repeats. */
 function contentsSkipper(profile, enabled) {
   const state = { skipping: false, resumeKey: null, used: false };
@@ -169,7 +175,16 @@ function withFront(units, front) {
     return units;
   }
   const head = unit({ id: 'front', kind: 'front', level: 0 });
-  return [{ ...head, text: front.text }, ...units];
+  return [
+    { ...head, text: front.text, references: front.references },
+    ...units,
+  ];
+}
+
+function appendConsumedReferences(current, consumed, block) {
+  if (consumed) {
+    appendReferences(current, block.references);
+  }
 }
 
 function runProfile(blocks, profile, { leafKind, contents }) {
@@ -193,6 +208,7 @@ function runProfile(blocks, profile, { leafKind, contents }) {
     state.lastRule = matched?.rule ?? null;
     if (!matched) {
       appendText(state.current ?? front, text);
+      appendReferences(state.current ?? front, block.references);
       continue;
     }
     const { rule, groups } = matched;
@@ -213,6 +229,9 @@ function runProfile(blocks, profile, { leafKind, contents }) {
       namespaceKind,
       ordinal: ordinalFor(rule, counters),
     });
+    current.sourceAnchor = block.id;
+    appendReferences(current, block.references);
+    appendConsumedReferences(current, consumed, blocks[index]);
     state.current = current;
     units.push(current);
     if (!rule.leaf) {

@@ -3,39 +3,23 @@
  * published by the Office of the Law Revision Counsel.
  * https://github.com/usgpo/uslm
  */
-import { attr, blocks, children, lineText, nameOf } from '../dom.js';
+import {
+  attr,
+  blocks,
+  children,
+  lineText,
+  nameOf,
+  referencesIn,
+} from '../dom.js';
+import { vocabulary } from '../vocabulary.js';
 import { unit } from '../model.js';
 import { cleanLine, slug } from '../text.js';
 
-const levels = new Set([
-  'title',
-  'subtitle',
-  'chapter',
-  'subchapter',
-  'part',
-  'subpart',
-  'division',
-  'subdivision',
-  'article',
-  'subarticle',
-  'appendix',
-  'compiledAct',
-  'courtRules',
-  'reorganizationPlans',
-]);
+const levels = new Set(vocabulary.uslm.levels);
 // Units whose whole subtree is rendered as text.
-const leaves = new Set(['section', 'courtRule', 'reorganizationPlan']);
-const provisions = new Set([
-  'subsection',
-  'paragraph',
-  'subparagraph',
-  'clause',
-  'subclause',
-  'item',
-  'subitem',
-  'subsubitem',
-]);
-const textual = new Set(['chapeau', 'content', 'continuation', 'text', 'p']);
+const leaves = new Set(vocabulary.uslm.leaves);
+const provisions = new Set(vocabulary.uslm.provisions);
+const textual = new Set(vocabulary.uslm.textual);
 
 function textLines(node) {
   const lines = blocks(node).map((entry) => entry.text);
@@ -129,6 +113,10 @@ export function convertUslm(root, { notes = false } = {}) {
           parent,
           level,
         });
+        value.sourceAnchor = attr(item, 'id');
+        if (leaves.has(name)) {
+          value.references = referencesIn(item);
+        }
         units.push(value);
         if (leaves.has(name) || !visit(item, value.id, level + 1)) {
           value.text = provisionLines(item, { notes, top: true }).join('\n');

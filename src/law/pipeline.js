@@ -6,7 +6,7 @@
 import { convert } from './convert/index.js';
 import { concatBytes, readLimited } from './fetcher.js';
 import { sha256Hex } from './hash.js';
-import { lawDocument } from './model.js';
+import { lawDocument, documentUnits, validateDocument } from './model.js';
 import { zipEntry, zipEntryNames } from './zip.js';
 
 const metaCharset = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/iu;
@@ -78,6 +78,7 @@ export function toDocument(target, fetched, context = {}) {
   });
   return lawDocument({
     id: target.key,
+    law: target.id,
     jurisdiction: target.jurisdiction,
     source: target.source,
     language: target.language,
@@ -217,12 +218,16 @@ export async function buildTarget(target, { fetcher, registry, retrievedAt }) {
       fetched,
       { source: registry.sources[target.source], retrievedAt }
     );
+    const problems = validateDocument(document);
+    if (problems.length) {
+      throw new Error(problems.join('; '));
+    }
     const minUnits = Number(target.minUnits ?? 2);
-    if (document.units.length < minUnits) {
+    if (documentUnits(document).length < minUnits) {
       // A layout change at the publisher usually shows up as an almost
       // empty conversion; fail so the previous copy is kept.
       throw new Error(
-        `only ${document.units.length} unit(s) converted from ${target.pages?.[0] ?? target.key}; the publisher layout may have changed`
+        `only ${documentUnits(document).length} unit(s) converted from ${target.pages?.[0] ?? target.key}; the publisher layout may have changed`
       );
     }
     return { target, document };

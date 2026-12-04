@@ -218,12 +218,26 @@ function rowText(row) {
   return cells.length ? [cells.join(' | ')] : [];
 }
 
+/** Publisher-authored links are explicit evidence; do not infer citations from prose. */
+export function referencesIn(node) {
+  return [...walk({ children: [node] })].flatMap((item) => {
+    const target = attr(item, 'href') ?? attr(item, 'xlink:href');
+    if (!target || !/^(?:#|https?:\/\/|\/)/u.test(target)) {
+      return [];
+    }
+    return [
+      { relation: attr(item, 'data-law-relation') ?? 'refers-to', target },
+    ];
+  });
+}
+
 function blockEntry(node, text) {
   return {
     tag: nameOf(node).toLowerCase(),
     id: attr(node, 'id') ?? null,
     className: attr(node, 'class') ?? '',
     text,
+    references: referencesIn(node),
   };
 }
 
@@ -284,6 +298,7 @@ function mergeInline(entries) {
     const previous = merged[merged.length - 1];
     if (entry.inlineOf && previous?.inlineOf === entry.inlineOf) {
       previous.text = cleanLine(`${previous.text} ${entry.text}`);
+      previous.references.push(...entry.references);
       continue;
     }
     merged.push(entry);

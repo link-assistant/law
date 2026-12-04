@@ -1,0 +1,235 @@
+profiles:
+  us-constitution:
+    rules:
+      rule-1:
+        kind article
+        pattern:
+          expression '^Article\.?\s+(?<num>[IVXLC]+)\.?$'
+          flags iu
+      rule-2:
+        kind amendment
+        reset true
+        pattern:
+          expression '^Amendment\s+(?<num>[IVXLC]+)\.?(?:\s*(?:[–—-]|\.)?\s*(?<heading>.*))?$'
+          flags iu
+      rule-3:
+        kind section
+        leaf true
+        scoped true
+        pattern:
+          expression '^Section\.?\s+(?<num>\d+)\.?$'
+          flags iu
+    skipText:
+      expression '^Print This Page$'
+      flags u
+  eu-oj:
+    rules:
+      rule-1:
+        kind annex
+        reset true
+        className:
+          expression '(?:^|\s)(?:oj-)?doc-ti(?:\s|$)'
+          flags u
+        pattern:
+          expression '^(?:ANNEX|ANNEXE|ANHANG|ALLEGATO|BIJLAGE|ANEXO|ANEXA|ANEXĂ|ANNESS|ZAŁĄCZNIK|ПРИЛОЖЕНИЕ|PŘÍLOHA|PRÍLOHA|PRILOG|PRILOGA|BILAG|BILAGA|LIITE|LISA|PIELIKUMS|PRIEDAS|MELLÉKLET|ΠΑΡΑΡΤΗΜΑ|IARSCRÍBHINN)(?:\s+(?<num>[IVXLCΙΧ]+|\d+)\.?)?$'
+          flags u
+      rule-2:
+        kind annex
+        reset true
+        className:
+          expression '(?:^|\s)(?:oj-)?doc-ti(?:\s|$)'
+          flags u
+        pattern:
+          expression '^(?<num>[IVXLCΙΧ]+|\d+)\.?\s+(?:ANNEX|ANNEXE|ANHANG|ALLEGATO|BIJLAGE|ANEXO|ANEXA|ANEXĂ|ANNESS|ZAŁĄCZNIK|ПРИЛОЖЕНИЕ|PŘÍLOHA|PRÍLOHA|PRILOG|PRILOGA|BILAG|BILAGA|LIITE|LISA|PIELIKUMS|PRIEDAS|MELLÉKLET|ΠΑΡΑΡΤΗΜΑ|IARSCRÍBHINN)$'
+          flags u
+      rule-3:
+        kind heading
+        className:
+          expression '(?:^|\s)(?:oj-)?ti-section-1(?:\s|$)'
+          flags u
+        kindFromLabel true
+        parse ojHeading
+        headingNext:
+          expression '(?:^|\s)(?:oj-)?ti-section-2(?:\s|$)'
+          flags u
+      rule-4:
+        kind article
+        leaf true
+        className:
+          expression '(?:^|\s)(?:oj-)?ti-art(?:\s|$)'
+          flags u
+        parse ojArticle
+        headingNext:
+          expression '(?:^|\s)(?:oj-)?sti-art(?:\s|$)'
+          flags u
+    skipClass:
+      expression '(?:^|\s)(?:oj-)?(?:hd-|note|separator|doc-end)'
+      flags u
+    prepare headingWords
+  eu-oj-issue:
+    rules:
+      rule-1:
+        kind annex
+        reset true
+        className:
+          expression '(?:^|\s)(?:oj-)?doc-ti(?:\s|$)'
+          flags u
+        pattern:
+          expression '^(?:ANNEX|ANNEXE|ANHANG|ALLEGATO|BIJLAGE|ANEXO|ANEXA|ANEXĂ|ANNESS|ZAŁĄCZNIK|ПРИЛОЖЕНИЕ|PŘÍLOHA|PRÍLOHA|PRILOG|PRILOGA|BILAG|BILAGA|LIITE|LISA|PIELIKUMS|PRIEDAS|MELLÉKLET|ΠΑΡΑΡΤΗΜΑ|IARSCRÍBHINN)(?:\s+(?<num>[IVXLCΙΧ]+|\d+)\.?)?$'
+          flags u
+      rule-2:
+        kind annex
+        reset true
+        className:
+          expression '(?:^|\s)(?:oj-)?doc-ti(?:\s|$)'
+          flags u
+        pattern:
+          expression '^(?<num>[IVXLCΙΧ]+|\d+)\.?\s+(?:ANNEX|ANNEXE|ANHANG|ALLEGATO|BIJLAGE|ANEXO|ANEXA|ANEXĂ|ANNESS|ZAŁĄCZNIK|ПРИЛОЖЕНИЕ|PŘÍLOHA|PRÍLOHA|PRILOG|PRILOGA|BILAG|BILAGA|LIITE|LISA|PIELIKUMS|PRIEDAS|MELLÉKLET|ΠΑΡΑΡΤΗΜΑ|IARSCRÍBHINN)$'
+          flags u
+      rule-3:
+        kind document
+        reset true
+        namespace true
+        merge true
+        className:
+          expression '(?:^|\s)(?:oj-)?doc-ti(?:\s|$)'
+          flags u
+        pattern:
+          expression '^(?<heading>.+)$'
+          flags u
+      rule-4:
+        kind heading
+        className:
+          expression '(?:^|\s)(?:oj-)?ti-section-1(?:\s|$)'
+          flags u
+        kindFromLabel true
+        parse ojHeading
+        headingNext:
+          expression '(?:^|\s)(?:oj-)?ti-section-2(?:\s|$)'
+          flags u
+      rule-5:
+        kind article
+        leaf true
+        className:
+          expression '(?:^|\s)(?:oj-)?ti-art(?:\s|$)'
+          flags u
+        parse ojArticle
+        headingNext:
+          expression '(?:^|\s)(?:oj-)?sti-art(?:\s|$)'
+          flags u
+    skipClass:
+      expression '(?:^|\s)(?:oj-)?(?:hd-|note|separator|doc-end)'
+      flags u
+    prepare headingWords
+  zh:
+    rules:
+      rule-1:
+        kind preamble
+        leaf true
+        reset true
+        pattern:
+          expression '^(?<heading>序言)$'
+          flags u
+      rule-2:
+        kind part
+        pattern:
+          expression '^第(?<num>[零〇一二两三四五六七八九十百千\d]+)编[\s　]*(?<heading>.*)$'
+          flags u
+      rule-3:
+        kind subpart
+        pattern:
+          expression '^第(?<num>[零〇一二两三四五六七八九十百千\d]+)分编[\s　]*(?<heading>.*)$'
+          flags u
+      rule-4:
+        kind chapter
+        pattern:
+          expression '^第(?<num>[零〇一二两三四五六七八九十百千\d]+)章[\s　]*(?<heading>.*)$'
+          flags u
+      rule-5:
+        kind section
+        pattern:
+          expression '^第(?<num>[零〇一二两三四五六七八九十百千\d]+)节[\s　]*(?<heading>.*)$'
+          flags u
+      rule-6:
+        kind article
+        leaf true
+        pattern:
+          expression '^第(?<num>[零〇一二两三四五六七八九十百千\d]+)条[\s　]*(?<text>.*)$'
+          flags u
+    stopAt:
+      expression ^目\s*录$
+      flags u
+  ru:
+    rules:
+      rule-1:
+        kind part
+        pattern:
+          expression '^ЧАСТЬ\s+(?<num>ПЕРВАЯ|ВТОРАЯ|ТРЕТЬЯ|ЧЕТВЕРТАЯ|\d+)$'
+          flags u
+      rule-2:
+        kind division
+        pattern:
+          expression '^Раздел\s+(?<num>[IVXLC\d]+(?:\.\d+)*|[а-яё]+)(?:\s*(?:[–—-]|\.)?\s*(?<heading>.*))?$'
+          flags iu
+      rule-3:
+        kind subdivision
+        pattern:
+          expression '^Подраздел\s+(?<num>[IVXLC\d]+(?:\.\d+)*|[а-яё]+)(?:\s*(?:[–—-]|\.)?\s*(?<heading>.*))?$'
+          flags iu
+      rule-4:
+        kind chapter
+        pattern:
+          expression '^Глава\s+(?<num>[IVXLC\d]+(?:\.\d+)*|[а-яё]+)(?:\s*(?:[–—-]|\.)?\s*(?<heading>.*))?$'
+          flags iu
+      rule-5:
+        kind paragraph
+        pattern:
+          expression '^§\s*(?<num>\d+(?:\.\d+)*)\.?\s*(?<heading>.*)$'
+          flags u
+      rule-6:
+        kind article
+        leaf true
+        maxLength 400
+        pattern:
+          expression '^Статья\s+(?<num>\d+(?:\.\d+)*)\.?\s*(?<heading>.*)$'
+          flags u
+  ge:
+    rules:
+      rule-1:
+        kind chapter
+        pattern:
+          expression '^(?:Chapter|თავი|Глава)\s+(?<num>\S+)(?:\s*(?:[–—-]|\.)?\s*(?<heading>.*))?$'
+          flags iu
+        maxLength 300
+      rule-2:
+        kind article
+        leaf true
+        maxLength 400
+        pattern:
+          expression '^(?:Article|მუხლი|Статья)\s+(?<num>\d+[\d¹²³⁴⁵⁶⁷⁸⁹⁰]*)(?:\s*(?:[–—-]|\.)?\s*(?<heading>.*))?$'
+          flags iu
+  in:
+    rules:
+      rule-1:
+        kind part
+        pattern:
+          expression '^PART\s+(?<num>[IVXLC]+[A-Z]?)(?:\s*(?:[–—-]|\.)?\s*(?<heading>.*))?$'
+          flags u
+      rule-2:
+        kind chapter
+        pattern:
+          expression '^CHAPTER\s+(?<num>[IVXLC]+[A-Z]?)(?:\s*(?:[–—-]|\.)?\s*(?<heading>.*))?$'
+          flags u
+      rule-3:
+        kind schedule
+        reset true
+        pattern:
+          expression '^(?<num>FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+SCHEDULE$'
+          flags u
+      rule-4:
+        kind article
+        leaf true
+        maxLength 600
+        pattern:
+          expression '^(?<num>\d+[A-Z]*)\.\s+(?<heading>[^.—]{2,200})\.?\s*[—–-]\s*(?<text>.*)$'
+          flags u

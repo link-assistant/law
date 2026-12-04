@@ -9,6 +9,8 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'data/registry.lino'
+      - 'data/vocabulary.lino'
+      - 'data/profiles.lino'
       - 'src/law/**'
       - 'src/web/**'
       - 'bin/law.js'
@@ -21,6 +23,8 @@ on:
     # data/catalog.lino is written by this workflow and is left out on purpose.
     paths:
       - 'data/registry.lino'
+      - 'data/vocabulary.lino'
+      - 'data/profiles.lino'
       - 'src/law/**'
       - 'src/web/**'
       - 'bin/law.js'

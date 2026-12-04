@@ -11,6 +11,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { fromLino, toLino } from './lino.js';
+import { documentView, documentUnits, upgradeDocument } from './model.js';
+import { mergeDocuments, selectEdition } from './editions.js';
 import { buildTarget, collectionTargets } from './pipeline.js';
 import { expandRegistry, parseRegistry, validateRegistry } from './registry.js';
 import { escapeHtml, pageShell, renderDocumentPages } from './render.js';
@@ -48,7 +50,13 @@ async function previousDocument(fetcher, previous, key) {
     return null;
   }
   try {
-    const bytes = await fetcher.bytes(`${previous}/laws/${key}.json.gz`);
+    const law = key.slice(0, key.lastIndexOf('/'));
+    let bytes;
+    try {
+      bytes = await fetcher.bytes(`${previous}/laws/${law}.json.gz`);
+    } catch {
+      bytes = await fetcher.bytes(`${previous}/laws/${key}.json.gz`);
+    }
     return JSON.parse(gunzipSync(bytes).toString('utf8'));
   } catch {
     return null;
@@ -72,7 +80,8 @@ function entryFor(target) {
   };
 }
 
-function describe(document) {
+function describe(input) {
+  const document = documentView(input);
   return {
     title: document.title,
     units: document.units.length,
@@ -100,13 +109,24 @@ class SiteBuilder {
   }
 
   async publish(document) {
-    const key = document.id;
-    const json = gzipSync(JSON.stringify(document), { level: 9 });
-    await put(join(this.out, 'laws', `${key}.json.gz`), json);
+    document = upgradeDocument(document);
+    const key = `${document.law}/${document.language}`;
+    const jsonPath = join(this.out, 'laws', `${document.law}.json.gz`);
+    let previous;
+    try {
+      previous = JSON.parse(gunzipSync(await readFile(jsonPath)));
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        throw error;
+      }
+    }
+    const merged = previous ? mergeDocuments([previous, document]) : document;
+    const json = gzipSync(JSON.stringify(merged), { level: 9 });
+    await put(jsonPath, json);
     const root = '../'.repeat(key.split('/').length + 1);
     const pages = renderDocumentPages(document, {
       root,
-      json: `../${key.split('/').pop()}.json.gz`,
+      json: `../../${document.law.split('/').pop()}.json.gz`,
       shardBytes: this.options.shardBytes,
     });
     const size = pages.reduce(
@@ -114,14 +134,18 @@ class SiteBuilder {
       0
     );
     if (this.htmlUsed + size > this.htmlBudget) {
-      return { json: `laws/${key}.json.gz`, html: null, bytes: json.length };
+      return {
+        json: `laws/${document.law}.json.gz`,
+        html: null,
+        bytes: json.length,
+      };
     }
     this.htmlUsed += size;
     for (const page of pages) {
       await put(join(this.out, 'laws', key, page.path), page.content);
     }
     return {
-      json: `laws/${key}.json.gz`,
+      json: `laws/${document.law}.json.gz`,
       html: `laws/${key}/`,
       bytes: json.length,
     };
@@ -133,10 +157,16 @@ class SiteBuilder {
     if (!document) {
       return { ...entry, status: 'error', error: result.error };
     }
-    const files = await this.publish(document);
+    const language = entry.language;
+    const upgraded = upgradeDocument(document);
+    if (!upgraded.editions[language]) {
+      return { ...entry, status: 'error', error: result.error };
+    }
+    const recovered = selectEdition(upgraded, language);
+    const files = await this.publish(recovered);
     return {
       ...entry,
-      ...describe(document),
+      ...describe(recovered),
       ...files,
       status: 'reused',
       error: result.error,
@@ -155,7 +185,7 @@ class SiteBuilder {
       return this.recover(entry, result);
     }
     const files = await this.publish(result.document);
-    this.log(`✓ ${target.key}: ${result.document.units.length} units`);
+    this.log(`✓ ${target.key}: ${documentUnits(result.document).length} units`);
     return {
       ...entry,
       ...describe(result.document),
@@ -402,6 +432,10 @@ export async function buildSite(options) {
   );
   await put(join(out, 'catalog.lino'), lino);
   await put(join(out, 'registry.lino'), options.registryText);
+  for (const name of ['vocabulary.lino', 'profiles.lino']) {
+    const url = new URL(`../../data/${name}`, import.meta.url);
+    await put(join(out, 'data', name), await readFile(url, 'utf8'));
+  }
   await put(
     join(out, 'index.html'),
     renderCatalogPage(entries, { generatedAt: retrievedAt })

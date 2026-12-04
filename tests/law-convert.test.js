@@ -2,7 +2,11 @@ import { describe, it, expect } from 'test-anywhere';
 
 import { convert } from '../src/law/convert/index.js';
 import { blocks, parseMarkup, selectAll } from '../src/law/dom.js';
-import { lawDocument, validateDocument } from '../src/law/model.js';
+import {
+  lawDocument,
+  documentView,
+  validateDocument,
+} from '../src/law/model.js';
 import { fromChinese, fromRoman, normalizeNumber } from '../src/law/text.js';
 
 const html = (body) => convert({ format: 'html', pages: [body] }).units;
@@ -281,8 +285,9 @@ describe('unified law model', () => {
         { id: 'b', kind: 'article', text: '2', parent: 'p', level: 1 },
       ],
     });
-    expect(document.title).toBe('T');
-    expect(ids(document.units)).toEqual(['a', 'p', 'b', 'p-b']);
+    const view = documentView(document);
+    expect(view.title).toBe('T');
+    expect(ids(view.units)).toEqual(['a', 'p', 'b', 'b--at-3']);
     expect(validateDocument(document)).toEqual([]);
     expect(validateDocument({ units: [] })).toContain('document has no units');
   });
