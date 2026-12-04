@@ -324,11 +324,11 @@ describe('CI timeout policy', () => {
     expect(getTimeoutMinutes(crlfWorkflow, 'second-job')).toBe(10);
   });
 
-  it('caps individual Node.js and Bun tests at 30 seconds', () => {
+  it('caps individual Node.js and Bun tests at 30 seconds and selects the root suite', () => {
     expect(packageJson.scripts.test).toBe(
       'node --test --test-timeout=30000 tests/*.test.js'
     );
-    expect(releaseWorkflow).toContain('bun test --timeout 30000');
+    expect(releaseWorkflow).toContain('bun test --timeout 30000 ./tests');
   });
 
   it('documents that the Bun flag bounds a test and not the suite', () => {

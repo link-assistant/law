@@ -57,10 +57,13 @@ Tests should:
 
 ```bash
 # Run tests
-bun test --timeout 30000
+bun test --timeout 30000 ./tests
 npm test
 deno test -A --parallel
 ```
+
+The universal app installs its dependencies separately and runs its archive tests
+with `npm test --prefix examples/universal-app`.
 
 ## Version Management with Changesets
 

@@ -13,7 +13,7 @@
   },
   "scripts": {
     "postinstall": "node scripts/patch-node-gyp.mjs",
-    "test": "node --test --test-timeout=30000 tests/tar-tooling.check.js",
+    "test": "node --test --test-timeout=30000 tests/tar-tooling.check.js tests/archive-tools.test.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
@@ -45,7 +45,7 @@
     "vite": "^6.4.1"
   },
   "overrides": {
-    "tar": "^8.1.2"
+    "tar": "8.1.2"
   },
   "build": {
     "appId": "foundation.link.template.example",

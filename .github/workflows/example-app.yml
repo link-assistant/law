@@ -96,6 +96,9 @@ jobs:
       - name: Install app dependencies
         run: npm ci --prefix examples/universal-app --no-audit --no-fund
 
+      - name: Test archive tooling compatibility
+        run: npm test --prefix examples/universal-app
+
       - name: Package Electron app
         shell: bash
         run: |

@@ -26,10 +26,13 @@ to its header-download pipeline. If installing with `--ignore-scripts`, run
 Dependency updates fail installation if the expected patch location changes;
 review or remove the backport once node-gyp ships tar v8 support.
 
-Run the offline archive-tooling regressions with
-`npm test --prefix examples/universal-app`. CI runs them after installation.
-Their `.check.js` filename keeps the root Bun suite from discovering tests that
-require the example's separate development dependencies.
+Run the archive-tooling regressions with
+`npm test --prefix examples/universal-app`. The tests use small local archives,
+mocked downloads and a local HTTP server to verify node-gyp header extraction,
+checksum and stream failures, Capacitor templates and Electron archives without
+downloading an SDK or compiling native code. CI runs them on Linux, macOS and
+Windows. The root Bun suite targets `./tests` because the example installs its
+development dependencies separately.
 
 ## Web
 

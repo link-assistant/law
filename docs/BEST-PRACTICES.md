@@ -253,7 +253,7 @@ global budget:
 
 ```bash
 node --test --test-timeout=30000 tests/*.test.js
-bun test --timeout 30000
+bun test --timeout 30000 ./tests
 ```
 
 These bound an _individual_ test, not the suite: 25 tests of 29s each
